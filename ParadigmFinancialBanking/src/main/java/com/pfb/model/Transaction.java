@@ -4,10 +4,10 @@ import java.time.LocalDate;
 
 public class Transaction {
     private int transactionId;
-    private int amount;
+    private double amount;
     private int accountId;
     private LocalDate transactionDate;
-    public Transaction(int transactionId, int amount, int accountId, LocalDate transactionDate) {
+    public Transaction(int transactionId, double amount, int accountId, LocalDate transactionDate) {
         this.transactionId = transactionId;
         this.amount = amount;
         this.accountId = accountId;
@@ -20,10 +20,10 @@ public class Transaction {
     public void setTransactionId(int transactionId) {
         this.transactionId = transactionId;
     }
-    public int getAmount() {
+    public double getAmount() {
         return amount;
     }
-    public void setAmount(int amount) {
+    public void setAmount(double amount) {
         this.amount = amount;
     }
     public int getAccountId() {

@@ -20,13 +20,39 @@ public class TransactionDAO {
             PreparedStatement statement = connection.prepareStatement(sql);
         ) {
             statement.setInt(1, transaction.getTransactionId());
-            statement.setInt(2, transaction.getAmount());
+            statement.setDouble(2, transaction.getAmount());
             statement.setInt(3, transaction.getAccountId());
             statement.setDate(4, java.sql.Date.valueOf(transaction.getTransactionDate()));
 
             statement.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
+        }
+    }
+
+    public void makeTransaction(Transaction transaction) throws SQLException {
+        try (Connection connection = Db.getConnection()) {
+            connection.setAutoCommit(false);
+
+            try (
+                PreparedStatement update = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
+                PreparedStatement insert = connection.prepareStatement("INSERT INTO Transaction (transaction_id, amount, account_id, transaction_date) VALUES (?, ?, ?, ?)");
+            ) {
+                update.setDouble(1, transaction.getAmount());
+                update.setInt(2, transaction.getAccountId());
+                update.executeUpdate();
+
+                insert.setInt(1, transaction.getTransactionId());
+                insert.setDouble(2, transaction.getAmount());
+                insert.setInt(3, transaction.getAccountId());
+                insert.setDate(4, java.sql.Date.valueOf(transaction.getTransactionDate()));
+                insert.executeUpdate();
+
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
         }
     }
 
@@ -48,7 +74,7 @@ public class TransactionDAO {
             if (result.next()) {
                 return new Transaction(
                     result.getInt("transaction_id"),
-                    result.getInt("amount"),
+                    result.getDouble("amount"),
                     result.getInt("account_id"),
                     result.getDate("transaction_date").toLocalDate()
                 );

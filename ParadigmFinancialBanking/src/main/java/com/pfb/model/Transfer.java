@@ -3,13 +3,13 @@ package com.pfb.model;
 import java.time.LocalDate;
 
 public class Transfer {
-    private int amount;
+    private double amount;
     private LocalDate transferDate;
     private int transferId;
     private int senderId;
     private int receiverId;
 
-    public Transfer(int amount, LocalDate transferDate, int transferId, int senderId, int receiverId) {
+    public Transfer(double amount, LocalDate transferDate, int transferId, int senderId, int receiverId) {
         this.amount = amount;
         this.transferDate = transferDate;
         this.transferId = transferId;
@@ -17,11 +17,11 @@ public class Transfer {
         this.receiverId = receiverId;
     }
 
-    public int getAmount() {
+    public double getAmount() {
         return amount;
     }
 
-    public void setAmount(int amount) {
+    public void setAmount(double amount) {
         this.amount = amount;
     }
 

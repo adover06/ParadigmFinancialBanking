@@ -4,13 +4,13 @@ import java.time.LocalDate;
 
 public class Loan {
     private int loanId;
-    private int interestRate;
+    private double interestRate;
     private String loanType;
     private int accountId;
     private LocalDate startDate;
-    private int amount;
+    private double amount;
     
-    public Loan(int loanId, int interestRate, String loanType, int accountId, LocalDate startDate, int amount) {
+    public Loan(int loanId, double interestRate, String loanType, int accountId, LocalDate startDate, double amount) {
         this.loanId = loanId;
         this.interestRate = interestRate;
         this.loanType = loanType;
@@ -27,11 +27,11 @@ public class Loan {
         this.loanId = loanId;
     }
 
-    public int getInterestRate() {
+    public double getInterestRate() {
         return interestRate;
     }
 
-    public void setInterestRate(int interestRate) {
+    public void setInterestRate(double interestRate) {
         this.interestRate = interestRate;
     }
 
@@ -59,11 +59,11 @@ public class Loan {
         this.startDate = startDate;
     }
 
-    public int getAmount() {
+    public double getAmount() {
         return amount;
     }
 
-    public void setAmount(int amount) {
+    public void setAmount(double amount) {
         this.amount = amount;
     }
 

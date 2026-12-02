@@ -23,7 +23,7 @@ public class LoanPaymentDAO {
             statement.setInt(1, loanPayment.getPaymentId());
             statement.setInt(2, loanPayment.getLoanId());
             statement.setDate(3, java.sql.Date.valueOf(loanPayment.getPaymentDate()));
-            statement.setInt(4, loanPayment.getAmount());
+            statement.setDouble(4, loanPayment.getAmount());
 
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -51,7 +51,7 @@ public class LoanPaymentDAO {
                     result.getInt("payment_id"),
                     result.getInt("loan_id"),
                     result.getDate("payment_date").toLocalDate(),
-                    result.getInt("amount")
+                    result.getDouble("amount")
                 );
             }
         } catch (SQLException e) {

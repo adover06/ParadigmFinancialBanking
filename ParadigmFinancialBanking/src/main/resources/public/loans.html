@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PFB</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body style="max-width: 400px; margin: auto; background: black; color: white;">
+    <h1>Paradigm Financial Banking</h1>
+    <p><a href="/">Customers</a> | <a href="/accounts.html">Accounts</a> | <a href="/transfer.html">Transfers</a> | <a href="/transactions.html">Transactions</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Payments</a></p>
+
+    <h2>Find Loan</h2>
+    <input id="findId" placeholder="Loan ID">
+    <button onclick="find()">Find</button>
+    <pre id="result"></pre>
+
+    <h2>Apply for Loan</h2>
+    <form id="add">
+        <input name="id" placeholder="Loan ID"><br>
+        <input name="accountId" placeholder="Account ID"><br>
+        <input name="type" placeholder="Type"><br>
+        <input name="amount" placeholder="Amount"><br>
+        <input name="rate" placeholder="Interest Rate"><br>
+        <button>Apply</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+        async function find() {
+            const res = await fetch("/api/loans/" + document.getElementById("findId").value);
+            document.getElementById("result").textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : "Not found";
+        }
+
+        document.getElementById("add").onsubmit = async e => {
+            e.preventDefault();
+            const res = await fetch("/api/loans", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            document.getElementById("status").textContent = res.ok ? "Applied" : "Error";
+        };
+    </script>
+</body>
+
+</html>

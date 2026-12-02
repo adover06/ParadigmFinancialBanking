@@ -27,7 +27,7 @@ public class AccountDAO {
             statement.setInt(1, account.getAccountId());
             statement.setInt(2, account.getCustomerId());
             statement.setString(3, account.getAccountType());
-            statement.setInt(4, account.getBalance());
+            statement.setDouble(4, account.getBalance());
 
             statement.executeUpdate();
 
@@ -56,7 +56,7 @@ public class AccountDAO {
                     result.getInt("account_id"),
                     result.getInt("customer_id"),
                     result.getString("account_type"),
-                    result.getInt("balance")
+                    result.getDouble("balance")
                 );
             }
         } catch (SQLException e) {
