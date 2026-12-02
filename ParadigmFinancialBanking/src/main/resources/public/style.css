@@ -1,0 +1,17 @@
+button {
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 15px;
+    margin: 5px 0;
+}
+
+input {
+    background: black;
+    color: white;
+    border: 1px solid gray;
+    border-radius: 5px;
+    padding: 5px;
+    margin: 5px 0px;
+}
