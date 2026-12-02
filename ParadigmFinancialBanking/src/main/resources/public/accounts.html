@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PFB</title>
+</head>
+
+<body style="max-width: 400px; margin: auto; background: black; color: white;">
+    <h1>Paradigm Financial Banking</h1>
+    <p><a href="/">Customers</a> | <a href="/accounts.html">Accounts</a></p>
+
+    <h2>Find Account</h2>
+    <input id="findId" placeholder="Account ID">
+    <button onclick="find()">Find</button>
+    <pre id="result"></pre>
+
+    <h2>Open Account</h2>
+    <form id="add">
+        <input name="id" placeholder="Account ID"><br>
+        <input name="customerId" placeholder="Customer ID"><br>
+        <input name="type" placeholder="Type"><br>
+        <input name="balance" placeholder="Balance"><br>
+        <button>Open</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+        async function find() {
+            const res = await fetch("/api/accounts/" + document.getElementById("findId").value);
+            document.getElementById("result").textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : "Not found";
+        }
+
+        document.getElementById("add").onsubmit = async e => {
+            e.preventDefault();
+            const res = await fetch("/api/accounts", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            document.getElementById("status").textContent = res.ok ? "Opened" : "Error";
+        };
+    </script>
+</body>
+
+</html>
