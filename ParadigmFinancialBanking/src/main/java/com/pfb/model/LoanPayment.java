@@ -6,9 +6,9 @@ public class LoanPayment {
     private int paymentId;
     private int loanId;
     private LocalDate paymentDate;
-    private int amount;
+    private double amount;
 
-    public LoanPayment(int paymentId, int loanId, LocalDate paymentDate, int amount) {
+    public LoanPayment(int paymentId, int loanId, LocalDate paymentDate, double amount) {
         this.paymentId = paymentId;
         this.loanId = loanId;
         this.paymentDate = paymentDate;
@@ -33,10 +33,10 @@ public class LoanPayment {
     public void setPaymentDate(LocalDate paymentDate) {
         this.paymentDate = paymentDate;
     }
-    public int getAmount() {
+    public double getAmount() {
         return amount;
     }
-    public void setAmount(int amount) {
+    public void setAmount(double amount) {
         this.amount = amount;
     }
 
