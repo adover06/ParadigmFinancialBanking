@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PFB</title>
+</head>
+
+<body style="max-width: 400px; margin: auto; background: black; color: white;">
+    <h1>Paradigm Financial Banking</h1>
+    <p><a href="/">Customers</a> | <a href="/accounts.html">Accounts</a> | <a href="/transfer.html">Transfers</a></p>
+
+    <h2>Find Transfer</h2>
+    <input id="findId" placeholder="Transfer ID">
+    <button onclick="find()">Find</button>
+    <pre id="result"></pre>
+
+    <h2>Make Transfer</h2>
+    <form id="add">
+        <input name="id" placeholder="Transfer ID"><br>
+        <input name="from" placeholder="From Account ID"><br>
+        <input name="to" placeholder="To Account ID"><br>
+        <input name="amount" placeholder="Amount"><br>
+        <button>Send</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+        async function find() {
+            const res = await fetch("/api/transfers/" + document.getElementById("findId").value);
+            document.getElementById("result").textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : "Not found";
+        }
+
+        document.getElementById("add").onsubmit = async e => {
+            e.preventDefault();
+            const res = await fetch("/api/transfers", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            document.getElementById("status").textContent = res.ok ? "Sent" : "Error";
+        };
+    </script>
+</body>
+
+</html>
