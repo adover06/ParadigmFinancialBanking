@@ -20,7 +20,7 @@ public class TransactionDAO {
             PreparedStatement statement = connection.prepareStatement(sql);
         ) {
             statement.setInt(1, transaction.getTransactionId());
-            statement.setInt(2, transaction.getAmount());
+            statement.setDouble(2, transaction.getAmount());
             statement.setInt(3, transaction.getAccountId());
             statement.setDate(4, java.sql.Date.valueOf(transaction.getTransactionDate()));
 
@@ -48,7 +48,7 @@ public class TransactionDAO {
             if (result.next()) {
                 return new Transaction(
                     result.getInt("transaction_id"),
-                    result.getInt("amount"),
+                    result.getDouble("amount"),
                     result.getInt("account_id"),
                     result.getDate("transaction_date").toLocalDate()
                 );

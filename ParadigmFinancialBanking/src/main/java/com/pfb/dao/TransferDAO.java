@@ -22,7 +22,7 @@ public class TransferDAO {
             statement.setInt(1, transfer.getTransferId());
             statement.setInt(2, transfer.getSenderId());
             statement.setInt(3, transfer.getReceiverId());
-            statement.setInt(4, transfer.getAmount());
+            statement.setDouble(4, transfer.getAmount());
             statement.setDate(5, java.sql.Date.valueOf(transfer.getTransferDate()));
 
             statement.executeUpdate();
@@ -45,7 +45,7 @@ public class TransferDAO {
             ResultSet result = statement.executeQuery();
             if (result.next()) {
                 return new Transfer(
-                    result.getInt("amount"),
+                    result.getDouble("amount"),
                     result.getDate("transfer_date").toLocalDate(),
                     result.getInt("transfer_id"),
                     result.getInt("sender_id"),

@@ -21,11 +21,11 @@ public class LoanDAO {
             PreparedStatement statement = connection.prepareStatement(sql);
          ) {
             statement.setInt(1, loan.getLoanId());
-            statement.setInt(2, loan.getInterestRate());
+            statement.setDouble(2, loan.getInterestRate());
             statement.setString(3, loan.getLoanType());
             statement.setInt(4, loan.getAccountId());
             statement.setDate(5, java.sql.Date.valueOf(loan.getStartDate()));
-            statement.setInt(6, loan.getAmount());
+            statement.setDouble(6, loan.getAmount());
 
             statement.executeUpdate();
 
@@ -52,11 +52,11 @@ public class LoanDAO {
             if (result.next()) {
                 return new Loan(
                     result.getInt("loan_id"),
-                    result.getInt("interest_rate"),
+                    result.getDouble("interest_rate"),
                     result.getString("loan_type"),
                     result.getInt("account_id"),
                     result.getDate("start_date").toLocalDate(),
-                    result.getInt("amount")
+                    result.getDouble("amount")
                 );
             }
         } catch (SQLException e) {
