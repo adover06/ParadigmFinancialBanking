@@ -47,14 +47,14 @@ public class App {
         });
 
         app.post("/api/customers", ctx -> {
-            customers.addCustomer(new Customer(
-                Integer.parseInt(ctx.formParam("id")),
+            int id = customers.addCustomer(new Customer(
+                0,
                 ctx.formParam("name"),
                 ctx.formParam("address"),
                 ctx.formParam("email"),
                 LocalDate.parse(ctx.formParam("dob")),
                 ctx.formParam("phone")));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.get("/api/accounts/{id}", ctx -> {
@@ -67,12 +67,12 @@ public class App {
         });
 
         app.post("/api/accounts", ctx -> {
-            accounts.addAccount(new Account(
-                Integer.parseInt(ctx.formParam("id")),
+            int id = accounts.addAccount(new Account(
+                0,
                 Integer.parseInt(ctx.formParam("customerId")),
                 ctx.formParam("type"),
                 Double.parseDouble(ctx.formParam("balance"))));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.get("/api/transfers/{id}", ctx -> {
@@ -85,13 +85,13 @@ public class App {
         });
 
         app.post("/api/transfers", ctx -> {
-            transfers.makeTransfer(new Transfer(
+            int id = transfers.makeTransfer(new Transfer(
                 Double.parseDouble(ctx.formParam("amount")),
                 LocalDate.now(),
-                Integer.parseInt(ctx.formParam("id")),
+                0,
                 Integer.parseInt(ctx.formParam("from")),
                 Integer.parseInt(ctx.formParam("to"))));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.get("/api/transactions/{id}", ctx -> {
@@ -104,12 +104,12 @@ public class App {
         });
 
         app.post("/api/transactions", ctx -> {
-            transactions.makeTransaction(new Transaction(
-                Integer.parseInt(ctx.formParam("id")),
+            int id = transactions.makeTransaction(new Transaction(
+                0,
                 Double.parseDouble(ctx.formParam("amount")),
                 Integer.parseInt(ctx.formParam("accountId")),
                 LocalDate.now()));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.get("/api/loans/{id}", ctx -> {
@@ -122,14 +122,14 @@ public class App {
         });
 
         app.post("/api/loans", ctx -> {
-            loans.addLoan(new Loan(
-                Integer.parseInt(ctx.formParam("id")),
+            int id = loans.addLoan(new Loan(
+                0,
                 Double.parseDouble(ctx.formParam("rate")),
                 ctx.formParam("type"),
                 Integer.parseInt(ctx.formParam("accountId")),
                 LocalDate.now(),
                 Double.parseDouble(ctx.formParam("amount"))));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.get("/api/payments/{id}", ctx -> {
@@ -142,12 +142,12 @@ public class App {
         });
 
         app.post("/api/payments", ctx -> {
-            payments.addLoanPayment(new LoanPayment(
-                Integer.parseInt(ctx.formParam("id")),
+            int id = payments.addLoanPayment(new LoanPayment(
+                0,
                 Integer.parseInt(ctx.formParam("loanId")),
                 LocalDate.now(),
                 Double.parseDouble(ctx.formParam("amount"))));
-            ctx.status(201);
+            ctx.status(201).json(Map.of("id", id));
         });
 
         app.start(8080);

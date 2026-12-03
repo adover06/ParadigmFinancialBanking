@@ -7,30 +7,35 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 
 public class LoanDAO {
-    public void addLoan(Loan loan) {
+    // Returns the auto-generated loan_id
+    public int addLoan(Loan loan) throws SQLException {
         String sql = """
-            INSERT INTO Loan (loan_id, interest_rate, loan_type, account_id, start_date, amount)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO Loan (interest_rate, loan_type, account_id, start_date, amount)
+            VALUES (?, ?, ?, ?, ?)
             """;
-        
+
          try (
             Connection connection = Db.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
          ) {
-            statement.setInt(1, loan.getLoanId());
-            statement.setDouble(2, loan.getInterestRate());
-            statement.setString(3, loan.getLoanType());
-            statement.setInt(4, loan.getAccountId());
-            statement.setDate(5, java.sql.Date.valueOf(loan.getStartDate()));
-            statement.setDouble(6, loan.getAmount());
+            statement.setDouble(1, loan.getInterestRate());
+            statement.setString(2, loan.getLoanType());
+            statement.setInt(3, loan.getAccountId());
+            statement.setDate(4, java.sql.Date.valueOf(loan.getStartDate()));
+            statement.setDouble(5, loan.getAmount());
 
             statement.executeUpdate();
 
-         } catch (SQLException e) {
-            e.printStackTrace();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                keys.next();
+                int id = keys.getInt(1);
+                loan.setLoanId(id);
+                return id;
+            }
          }
     }
 

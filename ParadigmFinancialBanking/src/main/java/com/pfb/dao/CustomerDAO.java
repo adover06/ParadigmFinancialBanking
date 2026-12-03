@@ -7,31 +7,37 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class CustomerDAO {
     
-    public void addCustomer(Customer customer) {
+    // Returns the auto-generated customer_id
+    public int addCustomer(Customer customer) throws SQLException {
         String sql = """
-            INSERT INTO Customer (customer_id, name, address, email, phone_number, DOB)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO Customer (name, address, email, phone_number, DOB)
+            VALUES (?, ?, ?, ?, ?)
         """;
 
         try (
             Connection connection = Db.getConnection();
 
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ) {
-            statement.setInt(1, customer.getCustomerId());
-            statement.setString(2, customer.getName());
-            statement.setString(3, customer.getAddress());
-            statement.setString(4, customer.getEmail());
-            statement.setString(5, customer.getPhoneNumber());
+            statement.setString(1, customer.getName());
+            statement.setString(2, customer.getAddress());
+            statement.setString(3, customer.getEmail());
+            statement.setString(4, customer.getPhoneNumber());
 
-            statement.setDate(6, java.sql.Date.valueOf(customer.getDob()));
+            statement.setDate(5, java.sql.Date.valueOf(customer.getDob()));
 
             statement.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                keys.next();
+                int id = keys.getInt(1);
+                customer.setCustomerId(id);
+                return id;
+            }
         }
     }
 

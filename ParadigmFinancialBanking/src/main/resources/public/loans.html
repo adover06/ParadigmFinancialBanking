@@ -17,7 +17,6 @@
 
     <h2>Apply for Loan</h2>
     <form id="add">
-        <input name="id" placeholder="Loan ID"><br>
         <input name="accountId" placeholder="Account ID"><br>
         <input name="type" placeholder="Type"><br>
         <input name="amount" placeholder="Amount"><br>
@@ -35,7 +34,7 @@
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/loans", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Applied" : "Error";
+            document.getElementById("status").textContent = res.ok ? "Applied! Your Loan ID is " + (await res.json()).id : "Error";
         };
     </script>
 </body>

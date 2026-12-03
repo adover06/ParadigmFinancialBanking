@@ -17,7 +17,6 @@
 
     <h2>Add Customer</h2>
     <form id="add">
-        <input name="id" placeholder="ID"><br>
         <input name="name" placeholder="Name"><br>
         <input name="address" placeholder="Address"><br>
         <input name="email" placeholder="Email"><br>
@@ -36,7 +35,7 @@
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/customers", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Added" : "Error";
+            document.getElementById("status").textContent = res.ok ? "Added! Your Customer ID is " + (await res.json()).id : "Error";
         };
     </script>
 </body>

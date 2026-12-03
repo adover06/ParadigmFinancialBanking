@@ -17,7 +17,6 @@
 
     <h2>Make Payment</h2>
     <form id="add">
-        <input name="id" placeholder="Payment ID"><br>
         <input name="loanId" placeholder="Loan ID"><br>
         <input name="amount" placeholder="Amount"><br>
         <button>Pay</button>
@@ -33,7 +32,7 @@
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/payments", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Paid" : "Error";
+            document.getElementById("status").textContent = res.ok ? "Paid! Your Payment ID is " + (await res.json()).id : "Error";
         };
     </script>
 </body>

@@ -17,7 +17,6 @@
 
     <h2>Make Transfer</h2>
     <form id="add">
-        <input name="id" placeholder="Transfer ID"><br>
         <input name="from" placeholder="From Account ID"><br>
         <input name="to" placeholder="To Account ID"><br>
         <input name="amount" placeholder="Amount"><br>
@@ -34,7 +33,7 @@
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/transfers", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Sent" : "Error";
+            document.getElementById("status").textContent = res.ok ? "Sent! Your Transfer ID is " + (await res.json()).id : "Error";
         };
     </script>
 </body>

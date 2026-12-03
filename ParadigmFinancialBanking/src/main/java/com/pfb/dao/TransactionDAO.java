@@ -7,48 +7,62 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class TransactionDAO {
-    public void addTransaction(Transaction transaction) {
+    // Returns the auto-generated transaction_id
+    public int addTransaction(Transaction transaction) throws SQLException {
         String sql = """
-            INSERT INTO Transaction (transaction_id, amount, account_id, transaction_date)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO Transaction (amount, account_id, transaction_date)
+            VALUES (?, ?, ?)
             """;
-        
+
         try (
             Connection connection = Db.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ) {
-            statement.setInt(1, transaction.getTransactionId());
-            statement.setDouble(2, transaction.getAmount());
-            statement.setInt(3, transaction.getAccountId());
-            statement.setDate(4, java.sql.Date.valueOf(transaction.getTransactionDate()));
+            statement.setDouble(1, transaction.getAmount());
+            statement.setInt(2, transaction.getAccountId());
+            statement.setDate(3, java.sql.Date.valueOf(transaction.getTransactionDate()));
 
             statement.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                keys.next();
+                int id = keys.getInt(1);
+                transaction.setTransactionId(id);
+                return id;
+            }
         }
     }
 
-    public void makeTransaction(Transaction transaction) throws SQLException {
+    // Returns the auto-generated transaction_id
+    public int makeTransaction(Transaction transaction) throws SQLException {
         try (Connection connection = Db.getConnection()) {
             connection.setAutoCommit(false);
 
             try (
                 PreparedStatement update = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
-                PreparedStatement insert = connection.prepareStatement("INSERT INTO Transaction (transaction_id, amount, account_id, transaction_date) VALUES (?, ?, ?, ?)");
+                PreparedStatement insert = connection.prepareStatement("INSERT INTO Transaction (amount, account_id, transaction_date) VALUES (?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             ) {
                 update.setDouble(1, transaction.getAmount());
                 update.setInt(2, transaction.getAccountId());
                 update.executeUpdate();
 
-                insert.setInt(1, transaction.getTransactionId());
-                insert.setDouble(2, transaction.getAmount());
-                insert.setInt(3, transaction.getAccountId());
-                insert.setDate(4, java.sql.Date.valueOf(transaction.getTransactionDate()));
+                insert.setDouble(1, transaction.getAmount());
+                insert.setInt(2, transaction.getAccountId());
+                insert.setDate(3, java.sql.Date.valueOf(transaction.getTransactionDate()));
                 insert.executeUpdate();
 
+                int id;
+                try (ResultSet keys = insert.getGeneratedKeys()) {
+                    keys.next();
+                    id = keys.getInt(1);
+                }
+
                 connection.commit();
+                transaction.setTransactionId(id);
+                return id;
             } catch (SQLException e) {
                 connection.rollback();
                 throw e;

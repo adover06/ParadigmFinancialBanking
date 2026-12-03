@@ -7,27 +7,33 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class LoanPaymentDAO {
     
-    public void addLoanPayment(LoanPayment loanPayment) {
+    // Returns the auto-generated payment_id
+    public int addLoanPayment(LoanPayment loanPayment) throws SQLException {
         String sql = """
-            INSERT INTO LoanPayment (payment_id, loan_id, payment_date, amount)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO LoanPayment (loan_id, payment_date, amount)
+            VALUES (?, ?, ?)
             """;
 
         try (
             Connection connection = Db.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ) {
-            statement.setInt(1, loanPayment.getPaymentId());
-            statement.setInt(2, loanPayment.getLoanId());
-            statement.setDate(3, java.sql.Date.valueOf(loanPayment.getPaymentDate()));
-            statement.setDouble(4, loanPayment.getAmount());
+            statement.setInt(1, loanPayment.getLoanId());
+            statement.setDate(2, java.sql.Date.valueOf(loanPayment.getPaymentDate()));
+            statement.setDouble(3, loanPayment.getAmount());
 
             statement.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                keys.next();
+                int id = keys.getInt(1);
+                loanPayment.setPaymentId(id);
+                return id;
+            }
         }
     }
 

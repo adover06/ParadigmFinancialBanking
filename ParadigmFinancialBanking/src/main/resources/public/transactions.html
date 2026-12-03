@@ -17,7 +17,6 @@
 
     <h2>Deposit / Withdraw</h2>
     <form id="add">
-        <input name="id" placeholder="Transaction ID"><br>
         <input name="accountId" placeholder="Account ID"><br>
         <input name="amount" placeholder="Amount (negative to withdraw)"><br>
         <button>Submit</button>
@@ -33,7 +32,7 @@
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/transactions", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Done" : "Error";
+            document.getElementById("status").textContent = res.ok ? "Done! Your Transaction ID is " + (await res.json()).id : "Error";
         };
     </script>
 </body>

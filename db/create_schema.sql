@@ -1,5 +1,5 @@
 CREATE TABLE Customer (
-    customer_id INT PRIMARY KEY,
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     address VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -8,7 +8,7 @@ CREATE TABLE Customer (
 );
 
 CREATE TABLE Account (
-    account_id INT PRIMARY KEY,
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
     account_type VARCHAR(20) NOT NULL,
     balance REAL NOT NULL CHECK (balance >= 0),
@@ -16,7 +16,7 @@ CREATE TABLE Account (
 );
 
 CREATE TABLE Transaction (
-    transaction_id INT PRIMARY KEY,
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
     amount REAL NOT NULL,
     account_id INT NOT NULL,
     transaction_date DATE NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE Transaction (
 );
 
 CREATE TABLE Transfer (
-    transfer_id INT PRIMARY KEY,
+    transfer_id INT AUTO_INCREMENT PRIMARY KEY,
     sender_id INT NOT NULL,
     receiver_id INT NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
@@ -34,7 +34,7 @@ CREATE TABLE Transfer (
 );
 
 CREATE TABLE Loan (
-    loan_id INT PRIMARY KEY,
+    loan_id INT AUTO_INCREMENT PRIMARY KEY,
     interest_rate REAL NOT NULL CHECK (interest_rate >= 0),
     loan_type VARCHAR(20) NOT NULL,
     account_id INT NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE Loan (
 );
 
 CREATE TABLE LoanPayment (
-    payment_id INT PRIMARY KEY,
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
     loan_id INT NOT NULL,
     payment_date DATE NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
