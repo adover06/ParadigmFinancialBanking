@@ -9,6 +9,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AccountDAO {
     
@@ -67,5 +69,33 @@ public class AccountDAO {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public List<Account> findAccountsByCustomerId(int customerId) throws SQLException {
+        String sql = """
+            SELECT account_id, customer_id, account_type, balance
+            FROM Account
+            WHERE customer_id = ?
+            """;
+
+        List<Account> list = new ArrayList<>();
+
+        try (
+            Connection connection = Db.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+        ) {
+            statement.setInt(1, customerId);
+            ResultSet result = statement.executeQuery();
+
+            while (result.next()) {
+                list.add(new Account(
+                    result.getInt("account_id"),
+                    result.getInt("customer_id"),
+                    result.getString("account_type"),
+                    result.getDouble("balance")
+                ));
+            }
+        }
+        return list;
     }
 }

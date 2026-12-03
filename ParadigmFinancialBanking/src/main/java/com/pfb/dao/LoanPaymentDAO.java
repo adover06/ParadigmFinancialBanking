@@ -37,6 +37,46 @@ public class LoanPaymentDAO {
         }
     }
 
+    public int makePayment(LoanPayment loanPayment, int fromAccountId, int masterAccountId) throws SQLException {
+        try (Connection connection = Db.getConnection()) {
+            connection.setAutoCommit(false);
+
+            try (
+                PreparedStatement debit = connection.prepareStatement("UPDATE Account SET balance = balance - ? WHERE account_id = ?");
+                PreparedStatement credit = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
+                PreparedStatement insert = connection.prepareStatement("INSERT INTO LoanPayment (loan_id, payment_date, amount) VALUES (?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+            ) {
+                debit.setDouble(1, loanPayment.getAmount());
+                debit.setInt(2, fromAccountId);
+                if (debit.executeUpdate() == 0) {
+                    throw new SQLException("Account not found");
+                }
+
+                credit.setDouble(1, loanPayment.getAmount());
+                credit.setInt(2, masterAccountId);
+                credit.executeUpdate();
+
+                insert.setInt(1, loanPayment.getLoanId());
+                insert.setDate(2, java.sql.Date.valueOf(loanPayment.getPaymentDate()));
+                insert.setDouble(3, loanPayment.getAmount());
+                insert.executeUpdate();
+
+                int id;
+                try (ResultSet keys = insert.getGeneratedKeys()) {
+                    keys.next();
+                    id = keys.getInt(1);
+                }
+
+                connection.commit();
+                loanPayment.setPaymentId(id);
+                return id;
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
+    }
+
     public LoanPayment findLoanPaymentById(int paymentId) {
         String sql = """
             SELECT payment_id, loan_id, payment_date, amount

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PFB</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body style="max-width: 400px; margin: auto; background: black; color: white;">
+    <h1>Paradigm Financial Banking</h1>
+
+    <h2>Log In</h2>
+    <form id="login">
+        <input name="id" placeholder="Customer ID"><br>
+        <button>Log In</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+        document.getElementById("login").onsubmit = async e => {
+            e.preventDefault();
+            const id = new FormData(e.target).get("id");
+            const res = await fetch("/api/customers/" + id);
+            if (res.ok) {
+                location.href = "/home.html?id=" + id;
+            } else {
+                document.getElementById("status").textContent = "Not found";
+            }
+        };
+    </script>
+</body>
+
+</html>

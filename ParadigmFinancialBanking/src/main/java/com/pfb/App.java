@@ -18,6 +18,7 @@ import com.pfb.model.LoanPayment;
 import com.pfb.model.Transaction;
 import com.pfb.model.Transfer;
 
+import io.github.cdimascio.dotenv.Dotenv;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 
@@ -30,11 +31,16 @@ public class App {
         TransactionDAO transactions = new TransactionDAO();
         LoanDAO loans = new LoanDAO();
         LoanPaymentDAO payments = new LoanPaymentDAO();
+        int master = Integer.parseInt(Dotenv.load().get("MASTER_ACCOUNT_ID"));
 
         app.get("/api/health", ctx -> {
             try (Connection con = Db.getConnection()) {
                 ctx.json(Map.of("db", "ok"));
             }
+        });
+        
+        app.get("/", ctx -> {
+            ctx.redirect("/login.html");
         });
 
         app.get("/api/customers/{id}", ctx -> {
@@ -57,6 +63,14 @@ public class App {
             ctx.status(201).json(Map.of("id", id));
         });
 
+        app.get("/api/customers/{id}/accounts", ctx -> {
+            ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
+        });
+
+        app.get("/api/customers/{id}/loans", ctx -> {
+            ctx.json(loans.findLoansByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
+        });
+
         app.get("/api/accounts/{id}", ctx -> {
             Account a = accounts.findAccountById(Integer.parseInt(ctx.pathParam("id")));
             if (a == null) {
@@ -71,7 +85,7 @@ public class App {
                 0,
                 Integer.parseInt(ctx.formParam("customerId")),
                 ctx.formParam("type"),
-                Double.parseDouble(ctx.formParam("balance"))));
+                0));
             ctx.status(201).json(Map.of("id", id));
         });
 
@@ -122,13 +136,13 @@ public class App {
         });
 
         app.post("/api/loans", ctx -> {
-            int id = loans.addLoan(new Loan(
+            int id = loans.takeLoan(new Loan(
                 0,
-                Double.parseDouble(ctx.formParam("rate")),
+                5.0,
                 ctx.formParam("type"),
                 Integer.parseInt(ctx.formParam("accountId")),
                 LocalDate.now(),
-                Double.parseDouble(ctx.formParam("amount"))));
+                Double.parseDouble(ctx.formParam("amount"))), master);
             ctx.status(201).json(Map.of("id", id));
         });
 
@@ -142,11 +156,12 @@ public class App {
         });
 
         app.post("/api/payments", ctx -> {
-            int id = payments.addLoanPayment(new LoanPayment(
+            int id = payments.makePayment(new LoanPayment(
                 0,
                 Integer.parseInt(ctx.formParam("loanId")),
                 LocalDate.now(),
-                Double.parseDouble(ctx.formParam("amount"))));
+                Double.parseDouble(ctx.formParam("amount"))),
+                Integer.parseInt(ctx.formParam("accountId")), master);
             ctx.status(201).json(Map.of("id", id));
         });
 

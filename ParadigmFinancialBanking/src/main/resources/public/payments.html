@@ -8,25 +8,42 @@
 
 <body style="max-width: 400px; margin: auto; background: black; color: white;">
     <h1>Paradigm Financial Banking</h1>
-    <p><a href="/">Customers</a> | <a href="/accounts.html">Accounts</a> | <a href="/transfer.html">Transfers</a> | <a href="/transactions.html">Transactions</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Payments</a></p>
-
-    <h2>Find Payment</h2>
-    <input id="findId" placeholder="Payment ID">
-    <button onclick="find()">Find</button>
-    <pre id="result"></pre>
+    <p id="nav"><a href="/home.html">Home</a> | <a href="/accounts.html">Open Account</a> | <a href="/transactions.html">Deposit / Withdraw</a> | <a href="/transfer.html">Transfer</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Loan Payments</a> | <a href="/login.html">Log Out</a></p>
 
     <h2>Make Payment</h2>
     <form id="add">
-        <input name="loanId" placeholder="Loan ID"><br>
+        <select name="loanId" id="loan"></select><br>
+        <select name="accountId" id="account"></select><br>
         <input name="amount" placeholder="Amount"><br>
         <button>Pay</button>
     </form>
     <p id="status"></p>
 
     <script>
-        async function find() {
-            const res = await fetch("/api/payments/" + document.getElementById("findId").value);
-            document.getElementById("result").textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : "Not found";
+        const id = new URLSearchParams(location.search).get("id");
+
+        for (const a of document.querySelectorAll("#nav a")) {
+            if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
+        }
+
+        async function loadLoans() {
+            const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
+            for (const l of loans) {
+                const o = document.createElement("option");
+                o.value = l.loanId;
+                o.textContent = "#" + l.loanId + " " + l.loanType + " $" + l.amount.toFixed(2);
+                document.getElementById("loan").appendChild(o);
+            }
+        }
+
+        async function loadAccounts() {
+            const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
+            for (const a of accounts) {
+                const o = document.createElement("option");
+                o.value = a.accountId;
+                o.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
+                document.getElementById("account").appendChild(o);
+            }
         }
 
         document.getElementById("add").onsubmit = async e => {
@@ -34,6 +51,9 @@
             const res = await fetch("/api/payments", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
             document.getElementById("status").textContent = res.ok ? "Paid! Your Payment ID is " + (await res.json()).id : "Error";
         };
+
+        loadLoans();
+        loadAccounts();
     </script>
 </body>
 

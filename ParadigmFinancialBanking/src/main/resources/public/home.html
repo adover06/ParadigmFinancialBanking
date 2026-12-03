@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PFB</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body style="max-width: 400px; margin: auto; background: black; color: white;">
+    <h1>Paradigm Financial Banking</h1>
+    <p id="nav"><a href="/home.html">Home</a> | <a href="/accounts.html">Open Account</a> | <a href="/transactions.html">Deposit / Withdraw</a> | <a href="/transfer.html">Transfer</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Loan Payments</a> | <a href="/login.html">Log Out</a></p>
+
+    <h2>My Details</h2>
+    <pre id="details"></pre>
+
+    <h2>My Accounts</h2>
+    <ul id="accounts"></ul>
+
+    <script>
+        const id = new URLSearchParams(location.search).get("id");
+
+        for (const a of document.querySelectorAll("#nav a")) {
+            if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
+        }
+
+        async function load() {
+            const c = await (await fetch("/api/customers/" + id)).json();
+            document.getElementById("details").textContent =
+                "Customer ID: " + c.customerId + "\nName: " + c.name + "\nAddress: " + c.address +
+                "\nEmail: " + c.email + "\nPhone: " + c.phoneNumber + "\nDOB: " + c.dob.join("-");
+
+            const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
+            for (const a of accounts) {
+                const li = document.createElement("li");
+                li.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
+                document.getElementById("accounts").appendChild(li);
+            }
+        }
+
+        load();
+    </script>
+</body>
+
+</html>

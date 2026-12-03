@@ -8,31 +8,27 @@
 
 <body style="max-width: 400px; margin: auto; background: black; color: white;">
     <h1>Paradigm Financial Banking</h1>
-    <p><a href="/">Customers</a> | <a href="/accounts.html">Accounts</a> | <a href="/transfer.html">Transfers</a> | <a href="/transactions.html">Transactions</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Payments</a></p>
-
-    <h2>Find Account</h2>
-    <input id="findId" placeholder="Account ID">
-    <button onclick="find()">Find</button>
-    <pre id="result"></pre>
+    <p id="nav"><a href="/home.html">Home</a> | <a href="/accounts.html">Open Account</a> | <a href="/transactions.html">Deposit / Withdraw</a> | <a href="/transfer.html">Transfer</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Loan Payments</a> | <a href="/login.html">Log Out</a></p>
 
     <h2>Open Account</h2>
     <form id="add">
-        <input name="customerId" placeholder="Customer ID"><br>
         <input name="type" placeholder="Type"><br>
-        <input name="balance" placeholder="Balance"><br>
         <button>Open</button>
     </form>
     <p id="status"></p>
 
     <script>
-        async function find() {
-            const res = await fetch("/api/accounts/" + document.getElementById("findId").value);
-            document.getElementById("result").textContent = res.ok ? JSON.stringify(await res.json(), null, 2) : "Not found";
+        const id = new URLSearchParams(location.search).get("id");
+
+        for (const a of document.querySelectorAll("#nav a")) {
+            if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
-            const res = await fetch("/api/accounts", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            const data = new URLSearchParams(new FormData(e.target));
+            data.append("customerId", id);
+            const res = await fetch("/api/accounts", { method: "POST", body: data });
             document.getElementById("status").textContent = res.ok ? "Opened! Your Account ID is " + (await res.json()).id : "Error";
         };
     </script>
