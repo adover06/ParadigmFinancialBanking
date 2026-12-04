@@ -33,16 +33,6 @@ CREATE TABLE Transfer (
     FOREIGN KEY (receiver_id) REFERENCES Account(account_id)
 );
 
-CREATE TABLE Loan (
-    loan_id INT AUTO_INCREMENT PRIMARY KEY,
-    interest_rate REAL NOT NULL CHECK (interest_rate >= 0),
-    loan_type VARCHAR(20) NOT NULL,
-    account_id INT NOT NULL,
-    start_date DATE NOT NULL,
-    amount REAL NOT NULL CHECK (amount > 0),
-    FOREIGN KEY (account_id) REFERENCES Account(account_id)
-);
-
 CREATE TABLE Employee (
     employee_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
@@ -50,6 +40,18 @@ CREATE TABLE Employee (
     phone_number VARCHAR(20) NOT NULL,
     position VARCHAR(30) NOT NULL,
     hire_date DATE NOT NULL
+);
+
+CREATE TABLE Loan (
+    loan_id INT AUTO_INCREMENT PRIMARY KEY,
+    interest_rate DECIMAL(5,2) NOT NULL CHECK (interest_rate >= 0),
+    loan_type VARCHAR(20) NOT NULL,
+    account_id INT NOT NULL,
+    processor INT NOT NULL,
+    start_date DATE NOT NULL,
+    amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
+    FOREIGN KEY (account_id) REFERENCES Account(account_id),
+    FOREIGN KEY (processor) REFERENCES Employee(employee_id)
 );
 
 CREATE TABLE LoanPayment (
