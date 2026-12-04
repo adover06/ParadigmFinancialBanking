@@ -3,18 +3,20 @@
 
 <head>
     <title>PFB</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/app.css">
 </head>
 
-<body style="max-width: 400px; margin: auto; background: black; color: white;">
+<body>
+    <main>
     <h1>Paradigm Financial Banking</h1>
 
     <h2>Log In</h2>
     <form id="login">
-        <input name="id" placeholder="Customer ID"><br>
+        <input name="id" placeholder="Customer ID">
         <button>Log In</button>
     </form>
     <p id="status"></p>
+    </main>
 
     <script>
         document.getElementById("login").onsubmit = async e => {

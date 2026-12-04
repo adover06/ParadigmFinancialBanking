@@ -3,20 +3,34 @@
 
 <head>
     <title>PFB</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/app.css">
 </head>
 
-<body style="max-width: 400px; margin: auto; background: black; color: white;">
-    <h1>Paradigm Financial Banking</h1>
-    <p id="nav"><a href="/home.html">Home</a> | <a href="/accounts.html">Open Account</a> | <a href="/transactions.html">Deposit / Withdraw</a> | <a href="/transfer.html">Transfer</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Loan Payments</a> | <a href="/login.html">Log Out</a></p>
+<body>
+    <aside>
+        <p class="brand">Paradigm Financial</p>
+        <nav id="nav">
+            <a href="/home.html">Home</a>
+            <a href="/accounts.html">Open Account</a>
+            <a id="selected" href="/transactions.html">Deposit / Withdraw</a>
+            <a href="/transfer.html">Transfer</a>
+            <a href="/loans.html">Loans</a>
+            <a href="/payments.html">Loan Payments</a>
+            <a href="/settings.html">Settings</a>
+            <a href="/login.html">Log Out</a>
+        </nav>
+    </aside>
+
+    <main>
 
     <h2>Deposit / Withdraw</h2>
     <form id="add">
-        <input name="amount" placeholder="Amount (negative to withdraw)"><br>
-        <input name="accountId" placeholder="Account ID"><br>
+        <input name="amount" placeholder="Amount (negative to withdraw)">
+        <input name="accountId" placeholder="Account ID">
         <button>Submit</button>
     </form>
     <p id="status"></p>
+    </main>
 
     <script>
         const id = new URLSearchParams(location.search).get("id");

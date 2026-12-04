@@ -1,40 +1,103 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>PFB</title>
-    <link rel="stylesheet" href="/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PFB | Home</title>
+    <link rel="stylesheet" href="/app.css">
 </head>
 
-<body style="max-width: 400px; margin: auto; background: black; color: white;">
-    <h1>Paradigm Financial Banking</h1>
-    <p id="nav"><a href="/home.html">Home</a> | <a href="/accounts.html">Open Account</a> | <a href="/transactions.html">Deposit / Withdraw</a> | <a href="/transfer.html">Transfer</a> | <a href="/loans.html">Loans</a> | <a href="/payments.html">Loan Payments</a> | <a href="/login.html">Log Out</a></p>
+<body>
+    <aside>
+        <p class="brand">Paradigm Financial</p>
+        <nav id="nav">
+            <a id="selected" href="/home.html">Home</a>
+            <a href="/accounts.html">Open Account</a>
+            <a href="/transactions.html">Deposit / Withdraw</a>
+            <a href="/transfer.html">Transfer</a>
+            <a href="/loans.html">Loans</a>
+            <a href="/payments.html">Loan Payments</a>
+            <a href="/settings.html">Settings</a>
+            <a class="logout" href="/login.html">Log Out</a>
+        </nav>
+    </aside>
 
-    <h2>My Details</h2>
-    <pre id="details"></pre>
+    <main>
+        <h1 id="greeting">Welcome</h1>
 
-    <h2>My Accounts</h2>
-    <ul id="accounts"></ul>
+        <div class="summary">
+            <div><span>Total balance</span><strong id="total">$0.00</strong></div>
+            <div><span>Accounts</span><strong id="accountCount">0</strong></div>
+            <div><span>Borrowed</span><strong id="borrowed">$0.00</strong></div>
+        </div>
+
+        <section>
+            <h2>Accounts <a href="/accounts.html" data-keep-id>Open account</a></h2>
+            <ul class="rows" id="accounts"></ul>
+        </section>
+
+        <section>
+            <h2>Loans <a href="/payments.html" data-keep-id>Make a payment</a></h2>
+            <ul class="rows" id="loans"></ul>
+        </section>
+
+        <section>
+            <h2>Profile <a href="/settings.html" data-keep-id>Edit</a></h2>
+            <ul class="rows" id="profile"></ul>
+        </section>
+    </main>
 
     <script>
         const id = new URLSearchParams(location.search).get("id");
+        const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-        for (const a of document.querySelectorAll("#nav a")) {
+        for (const a of document.querySelectorAll("#nav a, [data-keep-id]")) {
             if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
+        function row(left, right) {
+            const li = document.createElement("li");
+            const l = document.createElement("span");
+            const r = document.createElement("span");
+            l.className = "dim";
+            l.textContent = left;
+            r.textContent = right;
+            li.append(l, r);
+            return li;
+        }
+
+        function fill(listId, rows, emptyText) {
+            const list = document.getElementById(listId);
+            list.replaceChildren(...(rows.length ? rows : [row(emptyText, "")]));
+        }
+
         async function load() {
-            const c = await (await fetch("/api/customers/" + id)).json();
-            document.getElementById("details").textContent =
-                "Customer ID: " + c.customerId + "\nName: " + c.name + "\nAddress: " + c.address +
-                "\nEmail: " + c.email + "\nPhone: " + c.phoneNumber + "\nDOB: " + c.dob.join("-");
+            const res = await fetch("/api/customers/" + id);
+            if (!res.ok) {
+                location.href = "/login.html";
+                return;
+            }
+            const c = await res.json();
+            document.getElementById("greeting").textContent = "Welcome, " + c.name.split(" ")[0];
+
+            fill("profile", [
+                row("Customer ID", c.customerId),
+                row("Name", c.name),
+                row("Email", c.email),
+                row("Phone", c.phoneNumber),
+                row("Address", c.address),
+                row("Date of birth", c.dob.join("-"))
+            ]);
 
             const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
-            for (const a of accounts) {
-                const li = document.createElement("li");
-                li.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
-                document.getElementById("accounts").appendChild(li);
-            }
+            document.getElementById("total").textContent = money(accounts.reduce((s, a) => s + a.balance, 0));
+            document.getElementById("accountCount").textContent = accounts.length;
+            fill("accounts", accounts.map(a => row("#" + a.accountId + " " + a.accountType, money(a.balance))), "No accounts yet");
+
+            const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
+            document.getElementById("borrowed").textContent = money(loans.reduce((s, l) => s + l.amount, 0));
+            fill("loans", loans.map(l => row("#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "%", money(l.amount))), "No loans");
         }
 
         load();

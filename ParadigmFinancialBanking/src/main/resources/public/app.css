@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Pinyon+Script&display=swap");
+
+body {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    margin: 0;
+    padding-right: 240px;
+    background: black;
+    color: white;
+    font-family: "Libre Franklin", sans-serif;
+}
+
+a {
+    color: gray;
+    text-decoration: none;
+}
+
+aside {
+    min-height: 100vh;
+    padding: 20px;
+    border-right: 1px solid #222;
+}
+
+#nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+#nav a:hover {
+    color: white;
+}
+
+#nav #selected {
+    background: white;
+    color: black;
+}
+
+main {
+    grid-column: 2;
+    width: 100%;
+    max-width: 700px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+main:has(form) {
+    max-width: 400px;
+}
+
+.summary {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.summary strong {
+    display: block;
+    font-size: 24px;
+}
+
+h2 {
+    display: flex;
+    justify-content: space-between;
+    font-size: 24px;
+}
+
+h2 a {
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.rows {
+    padding: 0;
+    list-style: none;
+}
+
+.rows li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #222;
+}
+
+.dim {
+    color: gray;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+    margin: 8px 0;
+    padding: 8px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: black;
+    color: white;
+}
+
+button {
+    margin-top: 8px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: white;
+    color: black;
+    cursor: pointer;
+}
+
+.brand {
+    font-family: "Pinyon Script", cursive;
+    font-size: 26px;
+}
+
+input,
+select,
+button {
+    font: inherit;
+}
