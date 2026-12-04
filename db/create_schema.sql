@@ -43,6 +43,15 @@ CREATE TABLE Loan (
     FOREIGN KEY (account_id) REFERENCES Account(account_id)
 );
 
+CREATE TABLE Employee (
+    employee_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone_number VARCHAR(20) NOT NULL,
+    position VARCHAR(30) NOT NULL,
+    hire_date DATE NOT NULL
+);
+
 CREATE TABLE LoanPayment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
     loan_id INT NOT NULL,

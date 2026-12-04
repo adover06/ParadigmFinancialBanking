@@ -16,6 +16,15 @@
             <input name="id" placeholder="Customer ID" required>
             <button>Log In</button>
         </form>
+        <p><a href="#" id="showEmployee">Employee log in</a></p>
+    </section>
+
+    <section id="employeeView" hidden>
+        <h2>Employee Log In <a href="#" id="showCustomer">Customer?</a></h2>
+        <form id="employeeLogin">
+            <input name="id" placeholder="Employee ID" required>
+            <button>Log In</button>
+        </form>
     </section>
 
     <section id="signupView" hidden>
@@ -44,7 +53,7 @@
         const status = document.getElementById("status");
 
         function show(view) {
-            for (const v of ["loginView", "signupView", "createdView"]) {
+            for (const v of ["loginView", "employeeView", "signupView", "createdView"]) {
                 document.getElementById(v).hidden = v !== view;
             }
             status.textContent = "";
@@ -52,6 +61,19 @@
 
         document.getElementById("showSignup").onclick = e => { e.preventDefault(); show("signupView"); };
         document.getElementById("showLogin").onclick = e => { e.preventDefault(); show("loginView"); };
+        document.getElementById("showEmployee").onclick = e => { e.preventDefault(); show("employeeView"); };
+        document.getElementById("showCustomer").onclick = e => { e.preventDefault(); show("loginView"); };
+
+        document.getElementById("employeeLogin").onsubmit = async e => {
+            e.preventDefault();
+            const id = new FormData(e.target).get("id");
+            const res = await fetch("/api/employees/" + encodeURIComponent(id));
+            if (res.ok) {
+                location.href = "/employee.html?id=" + id;
+            } else {
+                status.textContent = "Not found";
+            }
+        };
 
         document.getElementById("login").onsubmit = async e => {
             e.preventDefault();

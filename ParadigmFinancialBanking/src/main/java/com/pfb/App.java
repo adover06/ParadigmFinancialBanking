@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.pfb.dao.AccountDAO;
 import com.pfb.dao.CustomerDAO;
+import com.pfb.dao.EmployeeDAO;
 import com.pfb.dao.LoanDAO;
 import com.pfb.dao.LoanPaymentDAO;
 import com.pfb.dao.TransactionDAO;
@@ -13,6 +14,7 @@ import com.pfb.dao.TransferDAO;
 import com.pfb.db.Db;
 import com.pfb.model.Account;
 import com.pfb.model.Customer;
+import com.pfb.model.Employee;
 import com.pfb.model.Loan;
 import com.pfb.model.LoanPayment;
 import com.pfb.model.Transaction;
@@ -31,6 +33,7 @@ public class App {
         TransactionDAO transactions = new TransactionDAO();
         LoanDAO loans = new LoanDAO();
         LoanPaymentDAO payments = new LoanPaymentDAO();
+        EmployeeDAO employees = new EmployeeDAO();
         int master = Integer.parseInt(Dotenv.load().get("MASTER_ACCOUNT_ID"));
 
         app.get("/api/health", ctx -> {
@@ -87,6 +90,15 @@ public class App {
             ctx.status(success ? 200 : 400);
         });
             
+        app.get("/api/employees/{id}", ctx -> {
+            Employee e = employees.findEmployeeById(Integer.parseInt(ctx.pathParam("id")));
+            if (e == null) {
+                ctx.status(404);
+            } else {
+                ctx.json(e);
+            }
+        });
+
         app.get("/api/customers/{id}/accounts", ctx -> {
             ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });
