@@ -1,3 +1,174 @@
+# Instructions
+
+Important Submission Rule:
+This is a group project and each group must have 2 or 3 students.
+Individual projects are not allowed.
+Even though the project is completed as a group, each group member must submit every project task individually.
+Everyone must submit their Git commit history or documented progress checkpoints showing the evolution of the project over time, including preprocessing, model development, experiments, and revisions at the end.
+Project Goal:
+
+The goal of this project is to design and implement a three-tier application that connects to a relational database and performs basic database operations.
+
+Your application may be either:
+
+a web application, or
+a desktop application
+You must use a programming interface that allows your application to communicate with the database.
+
+Required Database API / Library:
+
+Your project must use a database access API appropriate for your programming language.
+
+If you use Java, you must use JDBC (Java Database Connectivity).
+If you use Python, you must use a Python database connector API that directly connects Python to your relational database.
+If you use another programming language, you must use that language’s standard database connectivity API / driver to connect to the database and execute SQL commands.
+Do not use a full ORM (Object-Relational Mapping) such as SQLAlchemy ORM.
+
+The expectation is that you write and execute SQL statements yourself, similar to JDBC usage in Java.
+
+No matter which programming language you choose, your code must:
+
+connect to the database through a database API/driver,
+execute SQL statements directly,
+support create, read, update, and delete operations
+Three-Tier Architecture Requirement:
+Your project must follow a three-tier architecture.
+
+1. Presentation Layer
+This is the part the user interacts with.
+
+Examples:
+
+For a web application: JSP pages, Servlets, HTML, CSS, JavaScript
+For a desktop application: graphical user interface forms/screens
+2. Application Layer
+This layer contains the program logic.
+
+Examples:
+
+Java: JDBC-based DAO classes, service classes, controllers
+Python: classes or functions that contain business logic and database operations
+3. Data Layer
+This is the relational database itself.
+
+Examples:
+
+MySQL
+PostgreSQL
+SQLite
+etc.
+Project Requirements
+1. Database Design
+ER Diagram
+Include an ER diagram that clearly shows:
+
+entities
+attributes
+relationships
+Schema Definition
+Define the database schema clearly for all tables.
+
+Normalization
+All relations must be normalized to BCNF.
+You do not need to show the normalization steps.
+
+2. Database Implementation
+You must:
+
+create at least 4 tables (groups of three must create at least 6 tables)
+insert at least 15 rows in each table
+make sure no fields/columns are NULL
+define proper relationships using keys and constraints
+3. Required SQL Operations
+
+Your application must support the following SQL operations:
+
+SELECT: display existing information
+INSERT: add new information
+UPDATE: edit existing information
+DELETE: remove existing information
+These operations must be executed from your application through the required database API/driver.
+
+Functional Requirements
+Your report should explain:
+
+who the users are
+how users access the system
+what features the system provides
+the process for each feature
+the inputs and outputs of each function
+Examples of features:
+
+searching for records, adding new records, updating records, deleting records, viewing details.
+
+Non-Functional Requirements (Optional)
+You may also include non-functional requirements such as:
+
+performance
+security
+scalability
+accessibility
+maintainability
+Possible Project Ideas
+You may choose one of the following topics, or propose your own approved topic.
+
+Online Bookstore
+
+Database: Books, authors, customers, orders, reviews
+Features: User authentication, book search, order processing, review submission
+Library Management System
+
+Database: Books, members, borrow/return records, fines
+Features: Book borrowing and returning, member management, fine calculation
+Student Management System
+
+Database: Students, courses, enrollments, grades
+Features: Student registration, course enrollment, grade tracking
+E-commerce Platform
+
+Database: Products, customers, orders, inventory, reviews
+Features: Product catalog, shopping cart, order management, customer reviews
+Movie Rental System
+
+Database: Movies, customers, rentals, returns, ratings
+Features: Movie browsing, rental processing, return handling, user ratings
+Hospital Management System
+
+Database: Patients, doctors, appointments, medical records, prescriptions
+Features: Patient registration, appointment scheduling, medical record management
+Travel Booking System
+
+Database: Flights, hotels, customers, bookings, payments
+Features: Flight and hotel search, booking management, payment processing
+Social Media Platform
+
+Database: Users, posts, comments, likes, friendships
+Features: User profile creation, post sharing, commenting, liking, friend connections
+Event Management System
+
+Database: Events, attendees, organizers, tickets
+Features: Event creation, attendee registration, ticket purchase
+Banking System
+
+Database: Accounts, transactions, customers, loans
+Features: Account management, fund transfers, loan processing
+ 
+
+Here is a breakdown of the deliverables and due dates:
+
+1- Group forming and Project Proposal (max two pages): by November 4
+
+2- Project progress discussion: TBD
+
+3- Optional in-class Project Presentation with extra points: December 2 and December 7
+
+4- Project Presentation Video (10 minutes per group) and slides submission: December 7
+
+5- Implementation Source Codes for the Project: December 7
+
+6- Project Report (maximum of 10 pages): December 7
+
+# Proposal
 
 Project Title and Team Members:
 Title: Paradigm Financial Banking
