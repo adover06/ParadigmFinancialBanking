@@ -22,40 +22,47 @@
     </aside>
 
     <main>
-
-    <h2>Deposit / Withdraw</h2>
-    <form id="add">
-        <input name="amount" placeholder="Amount (negative to withdraw)">
-        <input name="accountId" placeholder="Account ID">
-        <button>Submit</button>
+    <h2>Settings</h2>
+    <form id="edit">
+        <input name="name" placeholder="Name" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="phone" placeholder="Phone" required>
+        <input name="address" placeholder="Address" required>
+        <input name="dob" type="date" required>
+        <button>Save</button>
     </form>
     <p id="status"></p>
     </main>
 
     <script>
         const id = new URLSearchParams(location.search).get("id");
+        const f = document.getElementById("edit");
 
         for (const a of document.querySelectorAll("#nav a")) {
             if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
-        async function loadAccounts() {
-            const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
-            for (const a of accounts) {
-                const o = document.createElement("option");
-                o.value = a.accountId;
-                o.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
-                document.getElementById("account").appendChild(o);
+        async function load() {
+            const res = await fetch("/api/customers/" + id);
+            if (!res.ok) {
+                location.href = "/login.html";
+                return;
             }
+            const c = await res.json();
+            f.elements["name"].value = c.name;
+            f.elements["email"].value = c.email;
+            f.elements["phone"].value = c.phoneNumber;
+            f.elements["address"].value = c.address;
+            f.elements["dob"].value = c.dob[0] + "-" + String(c.dob[1]).padStart(2, "0") + "-" + String(c.dob[2]).padStart(2, "0");
         }
 
-        document.getElementById("add").onsubmit = async e => {
+        f.onsubmit = async e => {
             e.preventDefault();
-            const res = await fetch("/api/transactions", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Done! Your Transaction ID is " + (await res.json()).id : "Error";
+            const res = await fetch("/api/customers/update/" + id, { method: "POST", body: new URLSearchParams(new FormData(f)) });
+            document.getElementById("status").textContent = res.ok ? "Saved" : "Error";
         };
 
-        loadAccounts();
+        load();
     </script>
 </body>
 

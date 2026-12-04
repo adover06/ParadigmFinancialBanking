@@ -62,7 +62,25 @@ public class App {
                 ctx.formParam("phone")));
             ctx.status(201).json(Map.of("id", id));
         });
-
+        
+        app.post("/api/customers/update/{id}", ctx -> {
+            
+            int id = Integer.parseInt((ctx.pathParam("id")));
+            Customer updatedCustomer = new Customer(
+                id,
+                ctx.formParam("name"),
+                ctx.formParam("address"),
+                ctx.formParam("email"),
+                LocalDate.parse(ctx.formParam("dob")),
+                ctx.formParam("phone"));
+                boolean success = customers.updateCustomer(updatedCustomer);
+                if (!success){
+                    ctx.status(400).json(Map.of("error", "Customer update failed"));
+                    return;
+                }
+                ctx.status(200).json(Map.of("id", id));
+            });
+        
         app.get("/api/customers/{id}/accounts", ctx -> {
             ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });

@@ -74,4 +74,35 @@ public class CustomerDAO {
 
         return null;
     }
+    public boolean updateCustomer(Customer customer)throws SQLException{
+        String sql = """
+            UPDATE Customer 
+            SET name = ?,
+            address = ?,
+            email = ?,
+            phone_number = ?,
+            DOB = ?
+            WHERE customer_id = ?;
+            """;
+        try (
+            Connection connection = Db.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+
+        ) {
+            statement.setString(1, customer.getName());
+            statement.setString(2, customer.getAddress());
+            statement.setString(3, customer.getEmail());
+            statement.setString(4, customer.getPhoneNumber());
+            statement.setDate(5, java.sql.Date.valueOf(customer.getDob()));
+            statement.setInt(6, customer.getCustomerId());
+            if (statement.executeUpdate() != 0){
+                return true;
+            }
+            
+        }catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
 }
