@@ -8,26 +8,73 @@
 
 <body>
     <main>
-    <h1>Paradigm Financial Banking</h1>
+    <p class="brand">Paradigm Financial</p>
 
-    <h2>Log In</h2>
-    <form id="login">
-        <input name="id" placeholder="Customer ID">
-        <button>Log In</button>
-    </form>
+    <section id="loginView">
+        <h2>Log In <a href="#" id="showSignup">New customer?</a></h2>
+        <form id="login">
+            <input name="id" placeholder="Customer ID" required>
+            <button>Log In</button>
+        </form>
+    </section>
+
+    <section id="signupView" hidden>
+        <h2>Create Customer <a href="#" id="showLogin">Have an ID?</a></h2>
+        <form id="signup">
+            <input name="name" placeholder="Name" required>
+            <input name="email" type="email" placeholder="Email" required>
+            <input name="phone" placeholder="Phone" required>
+            <input name="address" placeholder="Address" required>
+            <label for="dob" class="dim">Date of birth</label>
+            <input id="dob" name="dob" type="date" required>
+            <button>Create</button>
+        </form>
+    </section>
+
+    <section id="createdView" hidden>
+        <h2>Welcome</h2>
+        <p>Your Customer ID is <strong id="newId"></strong>. You'll need it to log in.</p>
+        <button id="continue">Continue</button>
+    </section>
+
     <p id="status"></p>
     </main>
 
     <script>
+        const status = document.getElementById("status");
+
+        function show(view) {
+            for (const v of ["loginView", "signupView", "createdView"]) {
+                document.getElementById(v).hidden = v !== view;
+            }
+            status.textContent = "";
+        }
+
+        document.getElementById("showSignup").onclick = e => { e.preventDefault(); show("signupView"); };
+        document.getElementById("showLogin").onclick = e => { e.preventDefault(); show("loginView"); };
+
         document.getElementById("login").onsubmit = async e => {
             e.preventDefault();
             const id = new FormData(e.target).get("id");
-            const res = await fetch("/api/customers/" + id);
+            const res = await fetch("/api/customers/" + encodeURIComponent(id));
             if (res.ok) {
                 location.href = "/home.html?id=" + id;
             } else {
-                document.getElementById("status").textContent = "Not found";
+                status.textContent = "Not found";
             }
+        };
+
+        document.getElementById("signup").onsubmit = async e => {
+            e.preventDefault();
+            const res = await fetch("/api/customers", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            if (!res.ok) {
+                status.textContent = "Error creating customer (is that email already in use?)";
+                return;
+            }
+            const id = (await res.json()).id;
+            document.getElementById("newId").textContent = id;
+            document.getElementById("continue").onclick = () => location.href = "/home.html?id=" + id;
+            show("createdView");
         };
     </script>
 </body>
