@@ -81,6 +81,12 @@ public class App {
                 ctx.status(200).json(Map.of("id", id));
             });
         
+        app.post("/api/customers/delete/{id}", ctx->{
+            int id = Integer.parseInt((ctx.pathParam("id")));
+            boolean success = customers.deleteCustomer(id);
+            ctx.status(success ? 200 : 400);
+        });
+            
         app.get("/api/customers/{id}/accounts", ctx -> {
             ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });

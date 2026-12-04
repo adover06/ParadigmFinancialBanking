@@ -31,6 +31,16 @@
         <input name="dob" type="date" required>
         <button>Save</button>
     </form>
+    <button id="openDelete" class="danger">Delete account</button>
+
+    <dialog id="deleteDialog">
+        <form id="deleteForm" method="dialog">
+            <p>Enter your email to delete your account</p>
+            <input name="email" type="email" placeholder="Email" required>
+            <button class="danger">Delete</button>
+            <button type="button" onclick="deleteDialog.close()">Cancel</button>
+        </form>
+    </dialog>
     <p id="status"></p>
     </main>
 
@@ -60,6 +70,27 @@
             e.preventDefault();
             const res = await fetch("/api/customers/update/" + id, { method: "POST", body: new URLSearchParams(new FormData(f)) });
             document.getElementById("status").textContent = res.ok ? "Saved" : "Error";
+        };
+
+        const deleteDialog = document.getElementById("deleteDialog");
+        const deleteForm = document.getElementById("deleteForm");
+
+        document.getElementById("openDelete").onclick = () => deleteDialog.showModal();
+
+        deleteForm.onsubmit = async e => {
+            e.preventDefault();
+            if (deleteForm.elements["email"].value !== f.elements["email"].value) {
+                document.getElementById("status").textContent = "Email does not match";
+                deleteDialog.close();
+                return;
+            }
+            const res = await fetch("/api/customers/delete/" + id, { method: "POST" });
+            if (res.ok) {
+                location.href = "/login.html";
+            } else {
+                document.getElementById("status").textContent = "Error";
+                deleteDialog.close();
+            }
         };
 
         load();

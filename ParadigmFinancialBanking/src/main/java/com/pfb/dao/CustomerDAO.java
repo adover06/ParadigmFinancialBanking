@@ -105,4 +105,24 @@ public class CustomerDAO {
         
         return false;
     }
+    public boolean deleteCustomer(int id) throws SQLException{
+        String sql = """
+            DELETE FROM Customer
+            WHERE customer_id = ?;
+        """;
+        try (
+            Connection connection = Db.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+
+        ) {
+            statement.setInt(1, id);
+            if (statement.executeUpdate() != 0){
+                return true;
+            } 
+        }catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
 }
