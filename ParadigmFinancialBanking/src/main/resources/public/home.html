@@ -98,7 +98,22 @@
             const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
             document.getElementById("borrowed").textContent = money(loans.reduce((s, l) => s + l.amount, 0));
             fill("loans", loans.map(l => row("#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "%", money(l.amount))), "No loans");
+            fitNumbers();
         }
+
+        // make the card numbers smaller if they don't fit in the box
+        function fitNumbers() {
+            for (const el of document.querySelectorAll(".summary strong")) {
+                el.style.fontSize = "";
+                let size = 32;
+                while (el.scrollWidth > el.clientWidth && size > 12) {
+                    size--;
+                    el.style.fontSize = size + "px";
+                }
+            }
+        }
+
+        window.addEventListener("resize", fitNumbers);
 
         load();
     </script>
