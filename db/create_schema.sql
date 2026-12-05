@@ -1,3 +1,13 @@
+-- creating the database schema for Paradigm Financial Banking
+
+DROP TABLE IF EXISTS LoanPayment;
+DROP TABLE IF EXISTS Loan;
+DROP TABLE IF EXISTS Transfer;
+DROP TABLE IF EXISTS Transaction;
+DROP TABLE IF EXISTS Account;
+DROP TABLE IF EXISTS Employee;
+DROP TABLE IF EXISTS Customer;
+
 CREATE TABLE Customer (
     customer_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,

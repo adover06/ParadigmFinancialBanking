@@ -1,3 +1,5 @@
+-- inserting inital data into the database for Paradigm Financial Banking
+
 INSERT INTO Customer (name, address, email, phone_number, DOB)
 VALUES
     ('John Doe', '123 Main St', 'bank@pfb.com', '555-1234', '1980-01-01');

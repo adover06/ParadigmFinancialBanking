@@ -1,3 +1,11 @@
+# How to initialize database
+- ensure Docker is up and running
+- Run following commands
+
+```
+docker compose -d up mysql
+```
+
 # How to Run
 
 - Run following commands 
