@@ -1,25 +1,35 @@
 @import url("https://fonts.cdnfonts.com/css/marlboro");
 @import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Pridi:wght@700&family=Pinyon+Script&display=swap");
 
+:root {
+    --bg: #0a0a0a;
+    --text: #f2f2f2;
+    --muted: #8a8a8a;
+    --border: #222;
+    --input-border: #333;
+    --accent: #c9a45c;
+    --accent-hover: #d9b872;
+}
+
 body {
     display: grid;
     grid-template-columns: 240px 1fr;
     margin: 0;
     padding-right: 240px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
     font-family: "Libre Franklin", sans-serif;
 }
 
 a {
-    color: gray;
+    color: var(--muted);
     text-decoration: none;
 }
 
 aside {
     min-height: 100vh;
     padding: 20px;
-    border-right: 1px solid #222;
+    border-right: 1px solid var(--border);
 }
 
 #nav a {
@@ -29,12 +39,12 @@ aside {
 }
 
 #nav a:hover {
-    color: white;
+    color: var(--text);
 }
 
 #nav #selected {
-    background: white;
-    color: black;
+    background: var(--accent);
+    color: var(--bg);
 }
 
 main {
@@ -81,11 +91,11 @@ h2 a {
     display: flex;
     justify-content: space-between;
     padding: 10px 0;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border);
 }
 
 .dim {
-    color: gray;
+    color: var(--muted);
 }
 
 input,
@@ -96,10 +106,10 @@ select {
     box-sizing: border-box;
     margin: 8px 0;
     padding: 8px;
-    border: 1px solid #333;
+    border: 1px solid var(--input-border);
     border-radius: 6px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
 }
 
 button {
@@ -107,9 +117,14 @@ button {
     padding: 8px 16px;
     border: none;
     border-radius: 6px;
-    background: white;
-    color: black;
+    background: var(--accent);
+    color: var(--bg);
     cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: var(--accent-hover);
 }
 
 h1 {
@@ -138,10 +153,10 @@ button {
 }
 
 dialog {
-    border: 1px solid #333;
+    border: 1px solid var(--input-border);
     border-radius: 8px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
 }
 
 dialog::backdrop {
