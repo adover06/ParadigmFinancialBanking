@@ -1,25 +1,36 @@
 @import url("https://fonts.cdnfonts.com/css/marlboro");
 @import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Pridi:wght@700&family=Pinyon+Script&display=swap");
 
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --text: #f2f2f2;
+    --muted: #8a8a8a;
+    --border: #222;
+    --input-border: #333;
+    --accent: #c9a45c;
+    --accent-hover: #d9b872;
+}
+
 body {
     display: grid;
     grid-template-columns: 240px 1fr;
     margin: 0;
     padding-right: 240px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
     font-family: "Libre Franklin", sans-serif;
 }
 
 a {
-    color: gray;
+    color: var(--muted);
     text-decoration: none;
 }
 
 aside {
     min-height: 100vh;
     padding: 20px;
-    border-right: 1px solid #222;
+    border-right: 1px solid var(--border);
 }
 
 #nav a {
@@ -29,12 +40,12 @@ aside {
 }
 
 #nav a:hover {
-    color: white;
+    color: var(--text);
 }
 
 #nav #selected {
-    background: white;
-    color: black;
+    background: var(--accent);
+    color: var(--bg);
 }
 
 main {
@@ -50,15 +61,40 @@ main:has(form) {
     max-width: 400px;
 }
 
+/* balance cards on home page */
 .summary {
     display: flex;
-    gap: 40px;
+    flex-wrap: wrap;
+    gap: 16px;
     margin-bottom: 40px;
+}
+
+/* cards grow to fit the number, a really big one gets its own row */
+.summary > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+/* total balance card is wider */
+.summary > div:first-child {
+    flex-grow: 2;
+}
+
+.summary span {
+    color: var(--muted);
+    font-size: 14px;
 }
 
 .summary strong {
     display: block;
-    font-size: 24px;
+    margin-top: 6px;
+    font-size: 32px;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 h2 {
@@ -81,11 +117,11 @@ h2 a {
     display: flex;
     justify-content: space-between;
     padding: 10px 0;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border);
 }
 
 .dim {
-    color: gray;
+    color: var(--muted);
 }
 
 input,
@@ -96,10 +132,10 @@ select {
     box-sizing: border-box;
     margin: 8px 0;
     padding: 8px;
-    border: 1px solid #333;
+    border: 1px solid var(--input-border);
     border-radius: 6px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
 }
 
 button {
@@ -107,9 +143,14 @@ button {
     padding: 8px 16px;
     border: none;
     border-radius: 6px;
-    background: white;
-    color: black;
+    background: var(--accent);
+    color: var(--bg);
     cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: var(--accent-hover);
 }
 
 h1 {
@@ -138,12 +179,91 @@ button {
 }
 
 dialog {
-    border: 1px solid #333;
+    border: 1px solid var(--input-border);
     border-radius: 8px;
-    background: black;
-    color: white;
+    background: var(--bg);
+    color: var(--text);
 }
 
 dialog::backdrop {
     background: rgba(0, 0, 0, 0.7);
+}
+
+/* box around forms on pages with the sidebar */
+aside ~ main > form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+/* inputs and button fill the box */
+aside ~ main > form input,
+aside ~ main > form select,
+aside ~ main > form button {
+    max-width: none;
+    width: 100%;
+}
+
+aside ~ main > form button {
+    margin-top: 12px;
+    padding: 10px 16px;
+}
+
+/* login page */
+
+/* keep everything at center */
+body.login {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 12vh 20px 40px;
+}
+
+/* wide enough for logo to fit on one line */
+body.login main {
+    max-width: 560px;
+    padding: 0;
+    margin: 0;
+}
+
+/* bigger logo, gets smaller on phones */
+body.login .brand {
+    font-size: clamp(44px, 11vw, 64px);
+    text-align: center;
+    color: var(--text);
+    margin: 0 0 32px;
+}
+
+/* box around the login form */
+body.login section {
+    max-width: 400px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+}
+
+body.login h2 {
+    margin-top: 0;
+}
+
+/* inputs and button fill the box */
+body.login input,
+body.login form button {
+    max-width: none;
+    width: 100%;
+}
+
+body.login form button {
+    margin-top: 12px;
+    padding: 10px 16px;
+}
+
+body.login section > p:last-child {
+    margin-bottom: 0;
 }
