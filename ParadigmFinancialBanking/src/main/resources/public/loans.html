@@ -23,40 +23,41 @@
 
     <main>
 
-    <h2>Apply for Loan</h2>
-    <form id="add">
-        <select name="accountId" id="account"></select>
-        <input name="type" placeholder="Type">
-        <input name="amount" placeholder="Amount">
-        <button>Apply</button>
-    </form>
-    <p id="status"></p>
+    <h2>Your Loans</h2>
+    <p class="dim">Loans are granted by a Paradigm Financial loan officer. Contact a branch with your account ID to apply.</p>
+    <ul class="rows" id="loans"></ul>
     </main>
 
     <script>
         const id = new URLSearchParams(location.search).get("id");
+        const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
         for (const a of document.querySelectorAll("#nav a")) {
             if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
-        async function loadAccounts() {
-            const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
-            for (const a of accounts) {
-                const o = document.createElement("option");
-                o.value = a.accountId;
-                o.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
-                document.getElementById("account").appendChild(o);
-            }
+        function row(left, right) {
+            const li = document.createElement("li");
+            const l = document.createElement("span");
+            const r = document.createElement("span");
+            l.className = "dim";
+            l.textContent = left;
+            r.textContent = right;
+            li.append(l, r);
+            return li;
         }
 
-        document.getElementById("add").onsubmit = async e => {
-            e.preventDefault();
-            const res = await fetch("/api/loans", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Applied! Your Loan ID is " + (await res.json()).id : "Error";
-        };
+        async function loadLoans() {
+            const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
+            document.getElementById("loans").replaceChildren(...(loans.length
+                ? loans.map(l => row(
+                    "#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "% to acct #" + l.accountId
+                        + " (granted " + l.startDate.join("-") + " by employee #" + l.processorId + ")",
+                    money(l.amount)))
+                : [row("No loans", "")]));
+        }
 
-        loadAccounts();
+        loadLoans();
     </script>
 </body>
 

@@ -47,11 +47,11 @@ CREATE TABLE Loan (
     interest_rate DECIMAL(5,2) NOT NULL CHECK (interest_rate >= 0),
     loan_type VARCHAR(20) NOT NULL,
     account_id INT NOT NULL,
-    processor INT NOT NULL,
+    processor_id INT NOT NULL,
     start_date DATE NOT NULL,
     amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
     FOREIGN KEY (account_id) REFERENCES Account(account_id),
-    FOREIGN KEY (processor) REFERENCES Employee(employee_id)
+    FOREIGN KEY (processor_id) REFERENCES Employee(employee_id)
 );
 
 CREATE TABLE LoanPayment (

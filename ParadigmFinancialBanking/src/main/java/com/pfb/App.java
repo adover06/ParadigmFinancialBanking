@@ -1,6 +1,7 @@
 package com.pfb;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -171,15 +172,54 @@ public class App {
             }
         });
 
+        // Grant a loan. Only employees (LOAN_OFFICER / MANAGER) may do this; customers
+        // cannot create loans themselves. Funds come out of the bank's master account.
         app.post("/api/loans", ctx -> {
-            int id = loans.takeLoan(new Loan(
-                0,
-                5.0,
-                ctx.formParam("type"),
-                Integer.parseInt(ctx.formParam("accountId")),
-                LocalDate.now(),
-                Double.parseDouble(ctx.formParam("amount"))), master);
-            ctx.status(201).json(Map.of("id", id));
+            int employeeId;
+            int accountId;
+            double amount;
+            double interestRate;
+            String type = ctx.formParam("type");
+            try {
+                employeeId = Integer.parseInt(ctx.formParam("employeeId"));
+                accountId = Integer.parseInt(ctx.formParam("accountId"));
+                amount = Double.parseDouble(ctx.formParam("amount"));
+                String rate = ctx.formParam("interestRate");
+                interestRate = (rate == null || rate.isBlank()) ? 5.0 : Double.parseDouble(rate);
+            } catch (NumberFormatException | NullPointerException e) {
+                ctx.status(400).json(Map.of("error", "employeeId, accountId and amount are required numbers"));
+                return;
+            }
+
+            if (!employees.canApproveLoans(employeeId)) {
+                ctx.status(403).json(Map.of("error", "Only loan officers and managers can grant loans"));
+                return;
+            }
+            if (type == null || type.isBlank() || amount <= 0 || interestRate < 0) {
+                ctx.status(400).json(Map.of("error", "Loan type is required, amount must be positive and interest rate non-negative"));
+                return;
+            }
+            if (accountId == master) {
+                ctx.status(400).json(Map.of("error", "Cannot grant a loan to the master account"));
+                return;
+            }
+            if (accounts.findAccountById(accountId) == null) {
+                ctx.status(404).json(Map.of("error", "Account not found"));
+                return;
+            }
+
+            Loan loan = new Loan(0, interestRate, type.trim(), accountId, employeeId, LocalDate.now(), amount);
+            try {
+                int id = loans.grantLoan(loan, master);
+                ctx.status(201).json(Map.of("id", id));
+            } catch (SQLException e) {
+                // e.g. balance CHECK fails when the master account lacks funds (transaction is rolled back)
+                ctx.status(400).json(Map.of("error", "Loan could not be granted: " + e.getMessage()));
+            }
+        });
+
+        app.get("/api/employees/{id}/loans", ctx -> {
+            ctx.json(loans.findLoansByProcessorId(Integer.parseInt(ctx.pathParam("id"))));
         });
 
         app.get("/api/payments/{id}", ctx -> {

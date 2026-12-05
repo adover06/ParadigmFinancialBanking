@@ -7,14 +7,16 @@ public class Loan {
     private double interestRate;
     private String loanType;
     private int accountId;
+    private int processorId; // employee_id of the employee who granted the loan
     private LocalDate startDate;
     private double amount;
-    
-    public Loan(int loanId, double interestRate, String loanType, int accountId, LocalDate startDate, double amount) {
+
+    public Loan(int loanId, double interestRate, String loanType, int accountId, int processorId, LocalDate startDate, double amount) {
         this.loanId = loanId;
         this.interestRate = interestRate;
         this.loanType = loanType;
         this.accountId = accountId;
+        this.processorId = processorId;
         this.startDate = startDate;
         this.amount = amount;
     }
@@ -67,5 +69,11 @@ public class Loan {
         this.amount = amount;
     }
 
-    
+    public int getProcessorId() {
+        return processorId;
+    }
+
+    public void setProcessorId(int processorId) {
+        this.processorId = processorId;
+    }
 }

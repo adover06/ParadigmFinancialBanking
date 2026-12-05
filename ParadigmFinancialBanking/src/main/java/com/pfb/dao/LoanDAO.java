@@ -1,8 +1,5 @@
 package com.pfb.dao;
 
-import com.pfb.model.Loan;
-import com.pfb.db.Db;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,25 +8,26 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.pfb.db.Db;
+import com.pfb.model.Loan;
 
 public class LoanDAO {
-    // Returns the auto-generated loan_id
+
+    private static final String LOAN_COLUMNS =
+        "Loan.loan_id, Loan.interest_rate, Loan.loan_type, Loan.account_id, Loan.processor_id, Loan.start_date, Loan.amount";
+
+    // Inserts a Loan row only (no money movement). Returns the auto-generated loan_id.
     public int addLoan(Loan loan) throws SQLException {
         String sql = """
-            INSERT INTO Loan (interest_rate, loan_type, account_id, start_date, amount)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO Loan (interest_rate, loan_type, account_id, processor_id, start_date, amount)
+            VALUES (?, ?, ?, ?, ?, ?)
             """;
 
-         try (
+        try (
             Connection connection = Db.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-         ) {
-            statement.setDouble(1, loan.getInterestRate());
-            statement.setString(2, loan.getLoanType());
-            statement.setInt(3, loan.getAccountId());
-            statement.setDate(4, java.sql.Date.valueOf(loan.getStartDate()));
-            statement.setDouble(5, loan.getAmount());
-
+        ) {
+            bindInsert(statement, loan);
             statement.executeUpdate();
 
             try (ResultSet keys = statement.getGeneratedKeys()) {
@@ -38,21 +36,35 @@ public class LoanDAO {
                 loan.setLoanId(id);
                 return id;
             }
-         }
+        }
     }
 
-    public int takeLoan(Loan loan, int masterAccountId) throws SQLException {
+    /**
+     * Grants a loan in a single transaction: moves the funds from the bank's master
+     * account into the borrower's account and records the Loan with the granting
+     * employee as processor_id.
+     *
+     * The caller (App) is responsible for checking that loan.getProcessorId() is an
+     * employee allowed to grant loans; the FK on processor_id guarantees it is at
+     * least a real employee.
+     */
+    public int grantLoan(Loan loan, int masterAccountId) throws SQLException {
         try (Connection connection = Db.getConnection()) {
             connection.setAutoCommit(false);
 
             try (
                 PreparedStatement debit = connection.prepareStatement("UPDATE Account SET balance = balance - ? WHERE account_id = ?");
                 PreparedStatement credit = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
-                PreparedStatement insert = connection.prepareStatement("INSERT INTO Loan (interest_rate, loan_type, account_id, start_date, amount) VALUES (?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                PreparedStatement insert = connection.prepareStatement("""
+                    INSERT INTO Loan (interest_rate, loan_type, account_id, processor_id, start_date, amount)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """, Statement.RETURN_GENERATED_KEYS);
             ) {
                 debit.setDouble(1, loan.getAmount());
                 debit.setInt(2, masterAccountId);
-                debit.executeUpdate();
+                if (debit.executeUpdate() == 0) {
+                    throw new SQLException("Master account not found");
+                }
 
                 credit.setDouble(1, loan.getAmount());
                 credit.setInt(2, loan.getAccountId());
@@ -60,11 +72,7 @@ public class LoanDAO {
                     throw new SQLException("Account not found");
                 }
 
-                insert.setDouble(1, loan.getInterestRate());
-                insert.setString(2, loan.getLoanType());
-                insert.setInt(3, loan.getAccountId());
-                insert.setDate(4, java.sql.Date.valueOf(loan.getStartDate()));
-                insert.setDouble(5, loan.getAmount());
+                bindInsert(insert, loan);
                 insert.executeUpdate();
 
                 int id;
@@ -84,11 +92,7 @@ public class LoanDAO {
     }
 
     public Loan findLoanById(int loanId) {
-        String sql = """
-            SELECT loan_id, interest_rate, loan_type, account_id, start_date, amount
-            FROM Loan
-            WHERE loan_id = ?
-            """;
+        String sql = "SELECT " + LOAN_COLUMNS + " FROM Loan WHERE loan_id = ?";
 
         try (
             Connection connection = Db.getConnection();
@@ -96,17 +100,10 @@ public class LoanDAO {
         ) {
             statement.setInt(1, loanId);
 
-            ResultSet result = statement.executeQuery();
-
-            if (result.next()) {
-                return new Loan(
-                    result.getInt("loan_id"),
-                    result.getDouble("interest_rate"),
-                    result.getString("loan_type"),
-                    result.getInt("account_id"),
-                    result.getDate("start_date").toLocalDate(),
-                    result.getDouble("amount")
-                );
+            try (ResultSet result = statement.executeQuery()) {
+                if (result.next()) {
+                    return mapLoan(result);
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -114,34 +111,59 @@ public class LoanDAO {
         return null;
     }
 
+    // All loans held by any of the customer's accounts
     public List<Loan> findLoansByCustomerId(int customerId) throws SQLException {
-        String sql = """
-            SELECT loan_id, interest_rate, loan_type, Loan.account_id, start_date, amount
-            FROM Loan, Account
+        String sql = "SELECT " + LOAN_COLUMNS + """
+             FROM Loan, Account
             WHERE Loan.account_id = Account.account_id
             AND Account.customer_id = ?
+            ORDER BY Loan.loan_id
             """;
+        return findLoans(sql, customerId);
+    }
 
+    // All loans granted by a given employee
+    public List<Loan> findLoansByProcessorId(int employeeId) throws SQLException {
+        String sql = "SELECT " + LOAN_COLUMNS + " FROM Loan WHERE processor_id = ? ORDER BY loan_id";
+        return findLoans(sql, employeeId);
+    }
+
+    private List<Loan> findLoans(String sql, int param) throws SQLException {
         List<Loan> list = new ArrayList<>();
 
         try (
             Connection connection = Db.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql);
         ) {
-            statement.setInt(1, customerId);
-            ResultSet result = statement.executeQuery();
+            statement.setInt(1, param);
 
-            while (result.next()) {
-                list.add(new Loan(
-                    result.getInt("loan_id"),
-                    result.getDouble("interest_rate"),
-                    result.getString("loan_type"),
-                    result.getInt("account_id"),
-                    result.getDate("start_date").toLocalDate(),
-                    result.getDouble("amount")
-                ));
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    list.add(mapLoan(result));
+                }
             }
         }
         return list;
+    }
+
+    private static void bindInsert(PreparedStatement statement, Loan loan) throws SQLException {
+        statement.setDouble(1, loan.getInterestRate());
+        statement.setString(2, loan.getLoanType());
+        statement.setInt(3, loan.getAccountId());
+        statement.setInt(4, loan.getProcessorId());
+        statement.setDate(5, java.sql.Date.valueOf(loan.getStartDate()));
+        statement.setDouble(6, loan.getAmount());
+    }
+
+    private static Loan mapLoan(ResultSet result) throws SQLException {
+        return new Loan(
+            result.getInt("loan_id"),
+            result.getDouble("interest_rate"),
+            result.getString("loan_type"),
+            result.getInt("account_id"),
+            result.getInt("processor_id"),
+            result.getDate("start_date").toLocalDate(),
+            result.getDouble("amount")
+        );
     }
 }

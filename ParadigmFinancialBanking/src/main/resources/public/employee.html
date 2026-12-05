@@ -24,6 +24,26 @@
             <h2>Profile</h2>
             <ul class="rows" id="profile"></ul>
         </section>
+
+        <section id="grantSection" hidden>
+            <h2>Grant Loan</h2>
+            <form id="grant">
+                <input name="accountId" id="accountId" placeholder="Customer account ID" required>
+                <p class="dim" id="accountInfo"></p>
+                <input name="type" placeholder="Loan type (e.g. Auto, Home)" required>
+                <input name="amount" placeholder="Amount" required>
+                <input name="interestRate" placeholder="Interest rate % (default 5)">
+                <button>Grant</button>
+            </form>
+            <p id="status"></p>
+        </section>
+
+        <section id="grantedSection" hidden>
+            <h2>Loans You Granted</h2>
+            <ul class="rows" id="granted"></ul>
+        </section>
+
+        <p class="dim" id="noPermission" hidden>Only loan officers and managers can grant loans.</p>
     </main>
 
     <script>
@@ -61,7 +81,56 @@
                 row("Position", e.position),
                 row("Hire date", e.hireDate.join("-"))
             );
+
+            // UI hint only; the server re-checks the position on every grant.
+            const canGrant = LOAN_POSITIONS.includes(e.position);
+            document.getElementById("grantSection").hidden = !canGrant;
+            document.getElementById("grantedSection").hidden = !canGrant;
+            document.getElementById("noPermission").hidden = canGrant;
+            if (canGrant) loadGranted();
         }
+
+        // Keep in sync with EmployeeDAO.canApproveLoans
+        const LOAN_POSITIONS = ["LOAN_OFFICER", "MANAGER"];
+        const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+        async function loadGranted() {
+            const loans = await (await fetch("/api/employees/" + id + "/loans")).json();
+            const list = document.getElementById("granted");
+            list.replaceChildren(...(loans.length
+                ? loans.map(l => row("#" + l.loanId + " " + l.loanType + " to acct #" + l.accountId + " at " + l.interestRate + "%", money(l.amount)))
+                : [row("No loans granted yet", "")]));
+        }
+
+        // Show who owns the account before granting
+        document.getElementById("accountId").onchange = async e => {
+            const info = document.getElementById("accountInfo");
+            info.textContent = "";
+            if (!e.target.value) return;
+            const res = await fetch("/api/accounts/" + encodeURIComponent(e.target.value));
+            if (!res.ok) {
+                info.textContent = "Account not found";
+                return;
+            }
+            const a = await res.json();
+            info.textContent = a.accountType + " account of customer #" + a.customerId + ", balance " + money(a.balance);
+        };
+
+        document.getElementById("grant").onsubmit = async e => {
+            e.preventDefault();
+            const body = new URLSearchParams(new FormData(e.target));
+            body.set("employeeId", id);
+            const res = await fetch("/api/loans", { method: "POST", body });
+            const data = await res.json().catch(() => ({}));
+            document.getElementById("status").textContent = res.ok
+                ? "Loan #" + data.id + " granted"
+                : (data.error || "Error");
+            if (res.ok) {
+                e.target.reset();
+                document.getElementById("accountInfo").textContent = "";
+                loadGranted();
+            }
+        };
 
         load();
     </script>
