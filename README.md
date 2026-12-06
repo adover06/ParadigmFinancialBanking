@@ -23,6 +23,10 @@ mvn compile exec:java
 - db schema is in `db/create_schema.sql`, its already on the cloud server so you dont need to run it, all you need to do is connect.
 - if pages look old do `mvn clean compile exec:java`, or if code changes are made you may need to rerun the server.
 
+## Running the tests
+
+From `ParadigmFinancialBanking/`, run `mvn test` (requires the `.env` above). The JUnit tests in `src/test/java/com/pfb/` connect to the database over JDBC. Each test creates its own rows and deletes them afterwards, so the seed data is not changed. 
+
 ## Loans
 
 - Customers cannot create loans. Loans are granted from the **employee portal** (Log in with "Employee log in").
