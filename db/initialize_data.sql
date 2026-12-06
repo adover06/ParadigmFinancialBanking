@@ -4,7 +4,7 @@
 
 INSERT INTO Customer (name, address, email, phone_number, DOB)
 VALUES
-    ('Maya Thompson', '742 Cedar Avenue', 'maya.thompson@pfb.com', '555-0101', '1980-01-01'),
+    ('Master', '742 Cedar Avenue', 'bank@pfb.com', '555-0101', '2026-06-12'),
     ('Liam Rodriguez', '18 Willow Lane', 'liam.rodriguez@pfb.com', '555-0102', '1981-02-02'),
     ('Aisha Patel', '309 Oak Street', 'aisha.patel@pfb.com', '555-0103', '1982-03-03'),
     ('Noah Williams', '56 Pine Road', 'noah.williams@pfb.com', '555-0104', '1983-04-04'),
@@ -56,6 +56,7 @@ VALUES
     (13, 'CHECKING', 14200.00),
     (14, 'SAVINGS', 15300.00),
     (15, 'CHECKING', 16400.00);
+
 
 INSERT INTO Transaction (amount, account_id, transaction_date)
 VALUES
