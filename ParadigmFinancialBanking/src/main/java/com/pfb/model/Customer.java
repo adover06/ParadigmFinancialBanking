@@ -11,7 +11,7 @@ public class Customer {
     private String phoneNumber;
 
     public Customer(int customerId, String name, String address, String email, LocalDate dob, String phoneNumber) {
-        this.customerId = customerId;
+        this.customerId = customerId; // Primary Key
         this.name = name;
         this.address = address;
         this.email = email;

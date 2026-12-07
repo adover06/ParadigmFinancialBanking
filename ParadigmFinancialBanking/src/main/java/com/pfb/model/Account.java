@@ -7,9 +7,9 @@ public class Account {
     private double balance;
 
     public Account(int accountId, int customerId, String accountType, double balance) {
-        this.accountId = accountId;
-        this.customerId = customerId;
-        this.accountType = accountType;
+        this.accountId = accountId; // Primary Key
+        this.customerId = customerId; //Foreign Key
+        this.accountType = accountType; 
         this.balance = balance;
     } 
 

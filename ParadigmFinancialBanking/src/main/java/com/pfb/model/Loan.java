@@ -13,11 +13,11 @@ public class Loan {
     private double amountPaid; // calculated from LoanPayment, see getAmountPaid()
 
     public Loan(int loanId, double interestRate, String loanType, int accountId, int processorId, LocalDate startDate, double amount) {
-        this.loanId = loanId;
+        this.loanId = loanId; // Primary Key
         this.interestRate = interestRate;
         this.loanType = loanType;
-        this.accountId = accountId;
-        this.processorId = processorId;
+        this.accountId = accountId; // Foreign Key
+        this.processorId = processorId; // Foreign Key
         this.startDate = startDate;
         this.amount = amount;
     }

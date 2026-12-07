@@ -11,7 +11,7 @@ public class Employee {
     private LocalDate hireDate;
 
     public Employee(int employeeId, String name, String email, String phoneNumber, String position, LocalDate hireDate) {
-        this.employeeId = employeeId;
+        this.employeeId = employeeId; // Primary Key
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;

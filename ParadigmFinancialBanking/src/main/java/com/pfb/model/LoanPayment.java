@@ -9,8 +9,8 @@ public class LoanPayment {
     private double amount;
 
     public LoanPayment(int paymentId, int loanId, LocalDate paymentDate, double amount) {
-        this.paymentId = paymentId;
-        this.loanId = loanId;
+        this.paymentId = paymentId; // Primary Key
+        this.loanId = loanId; // Foreign Key
         this.paymentDate = paymentDate;
         this.amount = amount;
     }

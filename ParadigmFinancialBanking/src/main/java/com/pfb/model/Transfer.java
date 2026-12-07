@@ -12,9 +12,9 @@ public class Transfer {
     public Transfer(double amount, LocalDate transferDate, int transferId, int senderId, int receiverId) {
         this.amount = amount;
         this.transferDate = transferDate;
-        this.transferId = transferId;
-        this.senderId = senderId;
-        this.receiverId = receiverId;
+        this.transferId = transferId; // Primary Key
+        this.senderId = senderId; // Foreign Key
+        this.receiverId = receiverId; // Foreign Key
     }
 
     public double getAmount() {
