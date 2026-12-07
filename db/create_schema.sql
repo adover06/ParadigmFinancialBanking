@@ -1,5 +1,7 @@
 -- creating the database schema for Paradigm Financial Banking
 
+DROP VIEW IF EXISTS LoanStatus;
+DROP VIEW IF EXISTS CustomerSummary;
 DROP TABLE IF EXISTS LoanApplication;
 DROP TABLE IF EXISTS LoanPayment;
 DROP TABLE IF EXISTS Loan;
@@ -92,3 +94,25 @@ CREATE TABLE LoanApplication (
         ON DELETE CASCADE,
     CHECK (loan_type IN ('PERSONAL', 'AUTO', 'HOME'))
 );
+
+CREATE VIEW LoanStatus AS
+SELECT Loan.loan_id, Loan.interest_rate, Loan.loan_type, Loan.account_id, Loan.processor_id,
+       Loan.start_date, Loan.amount, SUM(LoanPayment.amount) AS amount_paid
+FROM Loan LEFT OUTER JOIN LoanPayment ON Loan.loan_id = LoanPayment.loan_id
+GROUP BY Loan.loan_id;
+
+CREATE VIEW CustomerSummary AS
+SELECT Customer.customer_id, COUNT(Account.account_id) AS num_accounts,
+       SUM(Account.balance) AS total_balance
+FROM Customer LEFT OUTER JOIN Account ON Customer.customer_id = Account.customer_id
+GROUP BY Customer.customer_id;
+
+CREATE TRIGGER TransferDebit
+AFTER INSERT ON Transfer
+FOR EACH ROW
+UPDATE Account SET balance = balance - NEW.amount WHERE account_id = NEW.sender_id;
+
+CREATE TRIGGER TransferCredit
+AFTER INSERT ON Transfer
+FOR EACH ROW
+UPDATE Account SET balance = balance + NEW.amount WHERE account_id = NEW.receiver_id;
