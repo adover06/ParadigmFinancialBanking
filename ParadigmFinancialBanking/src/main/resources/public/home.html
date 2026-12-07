@@ -90,9 +90,11 @@
                 row("Date of birth", c.dob.join("-"))
             ]);
 
+            const summary = await (await fetch("/api/customers/" + id + "/summary")).json();
+            document.getElementById("total").textContent = money(summary.totalBalance);
+            document.getElementById("accountCount").textContent = summary.numAccounts;
+
             const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
-            document.getElementById("total").textContent = money(accounts.reduce((s, a) => s + a.balance, 0));
-            document.getElementById("accountCount").textContent = accounts.length;
             fill("accounts", accounts.map(a => row("#" + a.accountId + " " + a.accountType, money(a.balance))), "No accounts yet");
 
             const loans = await (await fetch("/api/customers/" + id + "/loans")).json();

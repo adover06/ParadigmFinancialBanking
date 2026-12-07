@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Map;
 
 public class CustomerDAO {
     
@@ -124,5 +125,25 @@ public class CustomerDAO {
         }
         
         return false;
+    }
+
+    public Map<String, Object> findSummary(int customerId) throws SQLException {
+        String sql = """
+            SELECT num_accounts, total_balance
+            FROM CustomerSummary
+            WHERE customer_id = ?
+        """;
+        try (
+            Connection connection = Db.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+        ) {
+            statement.setInt(1, customerId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (result.next()) {
+                    return Map.of("numAccounts", result.getInt("num_accounts"), "totalBalance", result.getDouble("total_balance"));
+                }
+            }
+        }
+        return null;
     }
 }

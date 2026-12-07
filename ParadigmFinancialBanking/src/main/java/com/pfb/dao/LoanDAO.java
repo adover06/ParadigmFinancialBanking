@@ -104,7 +104,8 @@ public class LoanDAO {
     }
 
     public Loan findLoanById(int loanId) {
-        String sql = "SELECT " + LOAN_COLUMNS + " FROM Loan WHERE loan_id = ?";
+        //from virtual view:
+        String sql = "SELECT * FROM LoanStatus WHERE loan_id = ?";
 
         try (
             Connection connection = Db.getConnection();
@@ -125,18 +126,20 @@ public class LoanDAO {
 
     // All loans held by any of the customer's accounts
     public List<Loan> findLoansByCustomerId(int customerId) throws SQLException {
-        String sql = "SELECT " + LOAN_COLUMNS + """
-             FROM Loan, Account
-            WHERE Loan.account_id = Account.account_id
+        //From virtual view:
+        String sql = """
+            SELECT LoanStatus.* FROM LoanStatus, Account
+            WHERE LoanStatus.account_id = Account.account_id
             AND Account.customer_id = ?
-            ORDER BY Loan.loan_id
+            ORDER BY LoanStatus.loan_id
             """;
         return findLoans(sql, customerId);
     }
 
     // All loans granted by a given employee
     public List<Loan> findLoansByProcessorId(int employeeId) throws SQLException {
-        String sql = "SELECT " + LOAN_COLUMNS + " FROM Loan WHERE processor_id = ? ORDER BY loan_id";
+        //From virtual view
+        String sql = "SELECT * FROM LoanStatus WHERE processor_id = ? ORDER BY loan_id";
         return findLoans(sql, employeeId);
     }
 

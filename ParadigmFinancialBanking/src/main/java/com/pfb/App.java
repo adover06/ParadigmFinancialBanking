@@ -107,6 +107,10 @@ public class App {
             ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });
 
+        app.get("/api/customers/{id}/summary", ctx -> {
+            ctx.json(customers.findSummary(Integer.parseInt(ctx.pathParam("id"))));
+        });
+
         app.get("/api/customers/{id}/loans", ctx -> {
             ctx.json(loans.findLoansByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });
