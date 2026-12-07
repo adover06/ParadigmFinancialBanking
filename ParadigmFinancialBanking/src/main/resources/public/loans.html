@@ -2,6 +2,7 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
     <title>PFB</title>
     <link rel="stylesheet" href="/app.css">
 </head>
@@ -24,8 +25,8 @@
     <main>
 
     <h2>Your Loans</h2>
+    <div id="loans"></div>
     <p class="dim">Loans are granted by a Paradigm Financial loan officer. Contact a branch with your account ID to apply.</p>
-    <ul class="rows" id="loans"></ul>
     </main>
 
     <script>
@@ -36,25 +37,38 @@
             if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
-        function row(left, right) {
-            const li = document.createElement("li");
-            const l = document.createElement("span");
-            const r = document.createElement("span");
-            l.className = "dim";
-            l.textContent = left;
-            r.textContent = right;
-            li.append(l, r);
-            return li;
+        // [2026, 3, 1] -> "Mar 1, 2026"
+        const date = d => new Date(d[0], d[1] - 1, d[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+        // "PERSONAL" -> "Personal"
+        const title = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+        function text(tag, className, value) {
+            const el = document.createElement(tag);
+            el.className = className;
+            el.textContent = value;
+            return el;
+        }
+
+        // one card per loan
+        function loanCard(l) {
+            const card = text("div", "loan", "");
+            const top = text("div", "loan-top", "");
+            top.append(
+                text("strong", "", title(l.loanType) + " loan"),
+                text("strong", "loan-amount", money(l.amount)));
+            card.append(
+                top,
+                text("p", "dim", l.interestRate + "% interest · Account #" + l.accountId),
+                text("p", "dim", "Started " + date(l.startDate) + " · Granted by employee #" + l.processorId));
+            return card;
         }
 
         async function loadLoans() {
             const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
             document.getElementById("loans").replaceChildren(...(loans.length
-                ? loans.map(l => row(
-                    "#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "% to acct #" + l.accountId
-                        + " (granted " + l.startDate.join("-") + " by employee #" + l.processorId + ")",
-                    money(l.amount)))
-                : [row("No loans", "")]));
+                ? loans.map(loanCard)
+                : [text("p", "dim", "You don't have any loans.")]));
         }
 
         loadLoans();

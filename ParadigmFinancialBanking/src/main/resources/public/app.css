@@ -210,6 +210,34 @@ aside ~ main > form button {
     padding: 10px 16px;
 }
 
+/* loans page, one card per loan */
+.loan {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+}
+
+/* loan type on the left, amount on the right */
+.loan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.loan-top .loan-amount {
+    font-size: 24px;
+}
+
+.loan p {
+    margin: 4px 0 0;
+    font-size: 14px;
+}
+
 /* login page */
 
 /* keep everything at center */
