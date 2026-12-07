@@ -23,7 +23,8 @@ CREATE TABLE Account (
     customer_id INT NOT NULL,
     account_type VARCHAR(20) NOT NULL,
     balance REAL NOT NULL CHECK (balance >= 0),
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    CHECK (account_type IN ('CHECKING', 'SAVINGS', 'MASTER'))
 );
 
 CREATE TABLE Transaction (
@@ -41,7 +42,8 @@ CREATE TABLE Transfer (
     amount REAL NOT NULL CHECK (amount > 0),
     transfer_date DATE NOT NULL,
     FOREIGN KEY (sender_id) REFERENCES Account(account_id),
-    FOREIGN KEY (receiver_id) REFERENCES Account(account_id)
+    FOREIGN KEY (receiver_id) REFERENCES Account(account_id),
+    CHECK (amount >0)
 );
 
 CREATE TABLE Employee (
@@ -50,7 +52,8 @@ CREATE TABLE Employee (
     email VARCHAR(100) NOT NULL UNIQUE,
     phone_number VARCHAR(20) NOT NULL,
     position VARCHAR(30) NOT NULL,
-    hire_date DATE NOT NULL
+    hire_date DATE NOT NULL,
+    CHECK (position IN ('MANAGER', 'LOAN_OFFICER', 'TELLER'))
 );
 
 CREATE TABLE Loan (
@@ -62,7 +65,8 @@ CREATE TABLE Loan (
     start_date DATE NOT NULL,
     amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
     FOREIGN KEY (account_id) REFERENCES Account(account_id),
-    FOREIGN KEY (processor_id) REFERENCES Employee(employee_id)
+    FOREIGN KEY (processor_id) REFERENCES Employee(employee_id),
+    CHECK (loan_type IN ('PERSONAL', 'AUTO', 'HOME'))
 );
 
 CREATE TABLE LoanPayment (
@@ -70,7 +74,8 @@ CREATE TABLE LoanPayment (
     loan_id INT NOT NULL,
     payment_date DATE NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
-    FOREIGN KEY (loan_id) REFERENCES Loan(loan_id)
+    FOREIGN KEY (loan_id) REFERENCES Loan(loan_id),
+    CHECK (amount > 0)
 );
 
 -- A customer's pending request for a loan. Approving it creates a Loan row
