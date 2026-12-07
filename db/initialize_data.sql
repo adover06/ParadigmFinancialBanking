@@ -4,7 +4,7 @@
 
 INSERT INTO Customer (name, address, email, phone_number, DOB)
 VALUES
-    ('Master', '742 Cedar Avenue', 'bank@pfb.com', '555-0101', '2026-06-12'),
+    ('Paradigm Financial Bank', '1 Washington Square', 'bank@pfb.com', '555-0100', '2000-01-01'),
     ('Liam Rodriguez', '18 Willow Lane', 'liam.rodriguez@pfb.com', '555-0102', '1981-02-02'),
     ('Aisha Patel', '309 Oak Street', 'aisha.patel@pfb.com', '555-0103', '1982-03-03'),
     ('Noah Williams', '56 Pine Road', 'noah.williams@pfb.com', '555-0104', '1983-04-04'),
@@ -19,7 +19,7 @@ VALUES
     ('Nina Okafor', '77 Highland Drive', 'nina.okafor@pfb.com', '555-0113', '1992-01-13'),
     ('Oliver Bennett', '412 Parkside Street', 'oliver.bennett@pfb.com', '555-0114', '1993-02-14'),
     ('Camila Torres', '196 Garden Avenue', 'camila.torres@pfb.com', '555-0115', '1994-03-15'),
-    ('Paradigm Financial Bank', '1 Washington Square', 'bank@pfb.com', '555-0100', '2000-01-01');
+    ('Maya Thompson', '742 Cedar Avenue', 'maya.thompson@pfb.com', '555-0101', '1980-01-01');
 
 INSERT INTO Employee (name, email, phone_number, position, hire_date)
 VALUES
@@ -39,10 +39,10 @@ VALUES
     ('Derek Lawson', 'derek.lawson@pfb.com', '555-0214', 'MANAGER', '2021-02-10'),
     ('Amelia Rhodes', 'amelia.rhodes@pfb.com', '555-0215', 'TELLER', '2021-03-10');
 
--- Account 1 is the bank master account, owned by customer 16 (the bank itself).
+-- Account 1 is the bank master account, owned by customer 1 (the bank itself).
 INSERT INTO Account (customer_id, account_type, balance)
 VALUES
-    (16, 'MASTER', 100000.00),
+    (1, 'MASTER', 100000.00),
     (2, 'SAVINGS', 2100.00),
     (3, 'CHECKING', 3200.00),
     (4, 'SAVINGS', 4300.00),
