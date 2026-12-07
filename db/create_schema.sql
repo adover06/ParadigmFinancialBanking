@@ -1,5 +1,6 @@
 -- creating the database schema for Paradigm Financial Banking
 
+DROP TABLE IF EXISTS LoanApplication;
 DROP TABLE IF EXISTS LoanPayment;
 DROP TABLE IF EXISTS Loan;
 DROP TABLE IF EXISTS Transfer;
@@ -70,4 +71,16 @@ CREATE TABLE LoanPayment (
     payment_date DATE NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
     FOREIGN KEY (loan_id) REFERENCES Loan(loan_id)
+);
+
+-- A customer's pending request for a loan. Approving it creates a Loan row
+-- (with the approving employee as processor_id) and deletes the application;
+-- rejecting or cancelling it just deletes it. So every row here is pending.
+CREATE TABLE LoanApplication (
+    application_id INT AUTO_INCREMENT PRIMARY KEY,
+    account_id INT NOT NULL,
+    loan_type VARCHAR(20) NOT NULL,
+    amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
+    request_date DATE NOT NULL,
+    FOREIGN KEY (account_id) REFERENCES Account(account_id)
 );
