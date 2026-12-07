@@ -18,6 +18,7 @@ import com.pfb.model.LoanPayment;
 class LoanPaymentDAOTest extends DbTestBase {
 
     private final LoanPaymentDAO payments = new LoanPaymentDAO();
+    private final LoanDAO loans = new LoanDAO();
     private static final String COUNT_PAYMENTS = "SELECT COUNT(*) FROM LoanPayment WHERE loan_id = ?";
 
     private int master;
@@ -55,7 +56,8 @@ class LoanPaymentDAOTest extends DbTestBase {
     @Test
     @DisplayName("TC-P02 payment larger than the paying account's balance is rolled back")
     void insufficientFundsRolledBack() throws SQLException {
-        assertThrows(SQLException.class, () -> payments.makePayment(payment(loanId, 5_000), borrower, master));
+        // 1,040 is within the 1,050 owed but more than the borrower's 1,000
+        assertThrows(SQLException.class, () -> payments.makePayment(payment(loanId, 1_040), borrower, master));
 
         assertEquals(1_000, balanceOf(borrower), DELTA);
         assertEquals(9_000, balanceOf(master), DELTA);
@@ -82,5 +84,51 @@ class LoanPaymentDAOTest extends DbTestBase {
         assertEquals(1_000, balanceOf(borrower), DELTA);
         assertEquals(9_000, balanceOf(master), DELTA);
         assertNull(payments.findLoanPaymentById(missingId("LoanPayment", "payment_id")));
+    }
+
+    @Test
+    @DisplayName("TC-P05 remaining balance = amount + simple interest - payments")
+    void remainingBalance() throws SQLException {
+        Loan before = loans.findLoanById(loanId);
+        assertEquals(0, before.getAmountPaid(), DELTA);
+        assertEquals(1_050, before.getTotalDue(), DELTA); // 1,000 at 5%
+        assertEquals(1_050, before.getRemainingBalance(), DELTA);
+
+        payments.makePayment(payment(loanId, 250), borrower, master);
+        payments.makePayment(payment(loanId, 100.50), borrower, master);
+
+        Loan after = loans.findLoanById(loanId);
+        assertEquals(350.50, after.getAmountPaid(), DELTA);
+        assertEquals(699.50, after.getRemainingBalance(), DELTA);
+        assertFalse(after.isPaidOff());
+    }
+
+    @Test
+    @DisplayName("TC-P06 paying more than the remaining balance is rejected with no changes")
+    void overpaymentRejected() throws SQLException {
+        int payer = createAccount(createCustomer(), "CHECKING", 5_000);
+
+        SQLException e = assertThrows(SQLException.class,
+            () -> payments.makePayment(payment(loanId, 1_050.01), payer, master));
+
+        assertTrue(e.getMessage().contains("remaining balance"));
+        assertEquals(5_000, balanceOf(payer), DELTA);
+        assertEquals(9_000, balanceOf(master), DELTA);
+        assertEquals(0, count(COUNT_PAYMENTS, loanId));
+    }
+
+    @Test
+    @DisplayName("TC-P07 paying the exact remaining balance pays the loan off; further payments are rejected")
+    void payOff() throws SQLException {
+        int payer = createAccount(createCustomer(), "CHECKING", 5_000);
+
+        payments.makePayment(payment(loanId, 1_050), payer, master);
+
+        Loan loan = loans.findLoanById(loanId);
+        assertEquals(0, loan.getRemainingBalance(), DELTA);
+        assertTrue(loan.isPaidOff());
+        assertThrows(SQLException.class, () -> payments.makePayment(payment(loanId, 1), payer, master));
+        assertEquals(3_950, balanceOf(payer), DELTA);
+        assertEquals(1, count(COUNT_PAYMENTS, loanId));
     }
 }

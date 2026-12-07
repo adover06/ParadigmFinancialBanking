@@ -66,6 +66,9 @@ class LoanDAOTest extends DbTestBase {
         assertEquals(2_500, saved.getAmount(), DELTA);
         assertEquals(4.5, saved.getInterestRate(), DELTA);
         assertEquals("AUTO", saved.getLoanType());
+        // nothing paid yet: the whole amount plus 4.5% interest is owed
+        assertEquals(0, saved.getAmountPaid(), DELTA);
+        assertEquals(2_612.50, saved.getRemainingBalance(), DELTA);
     }
 
     @Test

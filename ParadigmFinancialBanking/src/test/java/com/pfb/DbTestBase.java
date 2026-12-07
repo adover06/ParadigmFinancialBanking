@@ -136,6 +136,7 @@ public abstract class DbTestBase {
     void cleanUp() throws SQLException {
         try (Connection c = Db.getConnection()) {
             for (int account : accountIds) {
+                exec(c, "DELETE FROM LoanApplication WHERE account_id = ?", account);
                 exec(c, "DELETE FROM LoanPayment WHERE loan_id IN (SELECT loan_id FROM Loan WHERE account_id = ?)", account);
                 exec(c, "DELETE FROM Loan WHERE account_id = ?", account);
                 exec(c, "DELETE FROM Transfer WHERE sender_id = ? OR receiver_id = ?", account, account);
