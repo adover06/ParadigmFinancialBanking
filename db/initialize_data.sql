@@ -4,7 +4,7 @@
 
 INSERT INTO Customer (name, address, email, phone_number, DOB)
 VALUES
-    ('Maya Thompson', '742 Cedar Avenue', 'maya.thompson@pfb.com', '555-0101', '1980-01-01'),
+    ('Master', '742 Cedar Avenue', 'bank@pfb.com', '555-0101', '2026-06-12'),
     ('Liam Rodriguez', '18 Willow Lane', 'liam.rodriguez@pfb.com', '555-0102', '1981-02-02'),
     ('Aisha Patel', '309 Oak Street', 'aisha.patel@pfb.com', '555-0103', '1982-03-03'),
     ('Noah Williams', '56 Pine Road', 'noah.williams@pfb.com', '555-0104', '1983-04-04'),
@@ -57,6 +57,7 @@ VALUES
     (13, 'CHECKING', 14200.00),
     (14, 'SAVINGS', 15300.00),
     (15, 'CHECKING', 16400.00);
+
 
 INSERT INTO Transaction (amount, account_id, transaction_date)
 VALUES
@@ -129,3 +130,22 @@ VALUES
     (13, '2026-04-13', 1300.00),
     (14, '2026-04-14', 1400.00),
     (15, '2026-04-15', 150.00);
+
+-- Pending loan requests waiting for a loan officer or manager.
+INSERT INTO LoanApplication (account_id, loan_type, amount, request_date)
+VALUES
+    (2, 'PERSONAL', 500.00, '2026-11-10'),
+    (3, 'AUTO', 1000.00, '2026-11-11'),
+    (4, 'HOME', 1500.00, '2026-11-12'),
+    (5, 'PERSONAL', 2000.00, '2026-11-13'),
+    (6, 'AUTO', 2500.00, '2026-11-14'),
+    (7, 'HOME', 3000.00, '2026-11-15'),
+    (8, 'PERSONAL', 3500.00, '2026-11-16'),
+    (9, 'AUTO', 4000.00, '2026-11-17'),
+    (10, 'HOME', 4500.00, '2026-11-18'),
+    (11, 'PERSONAL', 5000.00, '2026-11-19'),
+    (12, 'AUTO', 5500.00, '2026-11-20'),
+    (13, 'HOME', 6000.00, '2026-11-21'),
+    (14, 'PERSONAL', 6500.00, '2026-11-22'),
+    (15, 'AUTO', 7000.00, '2026-11-23'),
+    (2, 'HOME', 7500.00, '2026-11-24');

@@ -29,7 +29,7 @@
         <div class="summary">
             <div><span>Total balance</span><strong id="total">$0.00</strong></div>
             <div><span>Accounts</span><strong id="accountCount">0</strong></div>
-            <div><span>Borrowed</span><strong id="borrowed">$0.00</strong></div>
+            <div><span>Loans owed</span><strong id="borrowed">$0.00</strong></div>
         </div>
 
         <section>
@@ -96,8 +96,8 @@
             fill("accounts", accounts.map(a => row("#" + a.accountId + " " + a.accountType, money(a.balance))), "No accounts yet");
 
             const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
-            document.getElementById("borrowed").textContent = money(loans.reduce((s, l) => s + l.amount, 0));
-            fill("loans", loans.map(l => row("#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "%", money(l.amount))), "No loans");
+            document.getElementById("borrowed").textContent = money(loans.reduce((s, l) => s + l.remainingBalance, 0));
+            fill("loans", loans.map(l => row("#" + l.loanId + " " + l.loanType + " at " + l.interestRate + "%", l.paidOff ? "Paid off" : money(l.remainingBalance) + " left")), "No loans");
             fitNumbers();
         }
 

@@ -25,9 +25,9 @@
 
     <h2>Make Payment</h2>
     <form id="add">
-        <select name="loanId" id="loan"></select>
+        <select name="loanId" id="loan" required></select>
         <select name="accountId" id="account"></select>
-        <input name="amount" placeholder="Amount">
+        <input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required>
         <button>Pay</button>
     </form>
     <p id="status"></p>
@@ -40,30 +40,42 @@
             if (!a.href.endsWith("/login.html")) a.href += "?id=" + id;
         }
 
+        const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+        function option(value, label) {
+            const o = document.createElement("option");
+            o.value = value;
+            o.textContent = label;
+            return o;
+        }
+
+        // only loans that still have something owed, with the remaining balance
         async function loadLoans() {
-            const loans = await (await fetch("/api/customers/" + id + "/loans")).json();
-            for (const l of loans) {
-                const o = document.createElement("option");
-                o.value = l.loanId;
-                o.textContent = "#" + l.loanId + " " + l.loanType + " $" + l.amount.toFixed(2);
-                document.getElementById("loan").appendChild(o);
-            }
+            const loans = (await (await fetch("/api/customers/" + id + "/loans")).json()).filter(l => !l.paidOff);
+            document.getElementById("loan").replaceChildren(...(loans.length
+                ? loans.map(l => option(l.loanId, "#" + l.loanId + " " + l.loanType + " · " + money(l.remainingBalance) + " left"))
+                : [option("", "No loans to pay")]));
         }
 
         async function loadAccounts() {
             const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
-            for (const a of accounts) {
-                const o = document.createElement("option");
-                o.value = a.accountId;
-                o.textContent = "#" + a.accountId + " " + a.accountType + " $" + a.balance.toFixed(2);
-                document.getElementById("account").appendChild(o);
-            }
+            document.getElementById("account").replaceChildren(
+                ...accounts.map(a => option(a.accountId, "#" + a.accountId + " " + a.accountType + " " + money(a.balance))));
         }
 
         document.getElementById("add").onsubmit = async e => {
             e.preventDefault();
             const res = await fetch("/api/payments", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
-            document.getElementById("status").textContent = res.ok ? "Paid! Your Payment ID is " + (await res.json()).id : "Error";
+            const data = await res.json().catch(() => ({}));
+            document.getElementById("status").textContent = res.ok
+                ? "Paid! Your Payment ID is " + data.id
+                : (data.error || "Error");
+            document.getElementById("status").className = res.ok ? "ok" : "error";
+            if (res.ok) {
+                e.target.amount.value = "";
+                loadLoans();
+                loadAccounts();
+            }
         };
 
         loadLoans();

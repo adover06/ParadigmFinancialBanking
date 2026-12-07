@@ -8,6 +8,7 @@ import java.util.Map;
 import com.pfb.dao.AccountDAO;
 import com.pfb.dao.CustomerDAO;
 import com.pfb.dao.EmployeeDAO;
+import com.pfb.dao.LoanApplicationDAO;
 import com.pfb.dao.LoanDAO;
 import com.pfb.dao.LoanPaymentDAO;
 import com.pfb.dao.TransactionDAO;
@@ -17,6 +18,7 @@ import com.pfb.model.Account;
 import com.pfb.model.Customer;
 import com.pfb.model.Employee;
 import com.pfb.model.Loan;
+import com.pfb.model.LoanApplication;
 import com.pfb.model.LoanPayment;
 import com.pfb.model.Transaction;
 import com.pfb.model.Transfer;
@@ -35,6 +37,7 @@ public class App {
         LoanDAO loans = new LoanDAO();
         LoanPaymentDAO payments = new LoanPaymentDAO();
         EmployeeDAO employees = new EmployeeDAO();
+        LoanApplicationDAO applications = new LoanApplicationDAO();
         int master = Integer.parseInt(Dotenv.load().get("MASTER_ACCOUNT_ID"));
 
         app.get("/api/health", ctx -> {
@@ -172,50 +175,113 @@ public class App {
             }
         });
 
-        // Grant a loan. Only employees (LOAN_OFFICER / MANAGER) may do this; customers
-        // cannot create loans themselves. Funds come out of the bank's master account.
-        app.post("/api/loans", ctx -> {
-            int employeeId;
+        // ----- Loan applications -----
+        // Customers request loans; loan officers / managers approve or reject them.
+        // Approving moves the funds out of the bank's master account.
+
+        app.post("/api/applications", ctx -> {
+            int customerId;
             int accountId;
             double amount;
-            double interestRate;
             String type = ctx.formParam("type");
             try {
-                employeeId = Integer.parseInt(ctx.formParam("employeeId"));
+                customerId = Integer.parseInt(ctx.formParam("customerId"));
                 accountId = Integer.parseInt(ctx.formParam("accountId"));
                 amount = Double.parseDouble(ctx.formParam("amount"));
-                String rate = ctx.formParam("interestRate");
-                interestRate = (rate == null || rate.isBlank()) ? 5.0 : Double.parseDouble(rate);
             } catch (NumberFormatException | NullPointerException e) {
-                ctx.status(400).json(Map.of("error", "employeeId, accountId and amount are required numbers"));
+                ctx.status(400).json(Map.of("error", "customerId, accountId and amount are required numbers"));
                 return;
             }
-
-            if (!employees.canApproveLoans(employeeId)) {
-                ctx.status(403).json(Map.of("error", "Only loan officers and managers can grant loans"));
+            if (type == null || type.isBlank() || amount <= 0) {
+                ctx.status(400).json(Map.of("error", "Loan type is required and amount must be positive"));
                 return;
             }
-            if (type == null || type.isBlank() || amount <= 0 || interestRate < 0) {
-                ctx.status(400).json(Map.of("error", "Loan type is required, amount must be positive and interest rate non-negative"));
-                return;
-            }
-            if (accountId == master) {
-                ctx.status(400).json(Map.of("error", "Cannot grant a loan to the master account"));
-                return;
-            }
-            if (accounts.findAccountById(accountId) == null) {
+            Account account = accounts.findAccountById(accountId);
+            if (account == null || account.getCustomerId() != customerId) {
                 ctx.status(404).json(Map.of("error", "Account not found"));
                 return;
             }
-
-            Loan loan = new Loan(0, interestRate, type.trim(), accountId, employeeId, LocalDate.now(), amount);
-            try {
-                int id = loans.grantLoan(loan, master);
-                ctx.status(201).json(Map.of("id", id));
-            } catch (SQLException e) {
-                // e.g. balance CHECK fails when the master account lacks funds (transaction is rolled back)
-                ctx.status(400).json(Map.of("error", "Loan could not be granted: " + e.getMessage()));
+            if (accountId == master) {
+                ctx.status(400).json(Map.of("error", "The master account cannot request a loan"));
+                return;
             }
+            int id = applications.addApplication(new LoanApplication(0, accountId, type.trim().toUpperCase(), amount, LocalDate.now()));
+            ctx.status(201).json(Map.of("id", id));
+        });
+
+        app.get("/api/customers/{id}/applications", ctx -> {
+            ctx.json(applications.findApplicationsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
+        });
+
+        // A customer withdraws their own pending request
+        app.post("/api/applications/{id}/cancel", ctx -> {
+            LoanApplication application = applications.findApplicationById(Integer.parseInt(ctx.pathParam("id")));
+            Account account = application == null ? null : accounts.findAccountById(application.getAccountId());
+            if (account == null || !String.valueOf(account.getCustomerId()).equals(ctx.formParam("customerId"))) {
+                ctx.status(404).json(Map.of("error", "Loan request not found"));
+                return;
+            }
+            applications.deleteApplication(application.getApplicationId());
+            ctx.status(200).json(Map.of("id", application.getApplicationId()));
+        });
+
+        // The review queue. Only loan officers and managers may see it.
+        app.get("/api/employees/{id}/applications", ctx -> {
+            if (!employees.canApproveLoans(Integer.parseInt(ctx.pathParam("id")))) {
+                ctx.status(403).json(Map.of("error", "Only loan officers and managers can review loans"));
+                return;
+            }
+            ctx.json(applications.findAllApplications());
+        });
+
+        app.post("/api/applications/{id}/approve", ctx -> {
+            int applicationId;
+            int employeeId;
+            double interestRate;
+            try {
+                applicationId = Integer.parseInt(ctx.pathParam("id"));
+                employeeId = Integer.parseInt(ctx.formParam("employeeId"));
+                String rate = ctx.formParam("interestRate");
+                interestRate = (rate == null || rate.isBlank()) ? 5.0 : Double.parseDouble(rate);
+            } catch (NumberFormatException | NullPointerException e) {
+                ctx.status(400).json(Map.of("error", "employeeId is required and interest rate must be a number"));
+                return;
+            }
+            if (!employees.canApproveLoans(employeeId)) {
+                ctx.status(403).json(Map.of("error", "Only loan officers and managers can approve loans"));
+                return;
+            }
+            if (interestRate < 0) {
+                ctx.status(400).json(Map.of("error", "Interest rate cannot be negative"));
+                return;
+            }
+            try {
+                int loanId = applications.approveApplication(applicationId, employeeId, interestRate, master);
+                ctx.status(201).json(Map.of("id", loanId));
+            } catch (SQLException e) {
+                // e.g. request already handled, or the master account lacks funds (rolled back)
+                ctx.status(400).json(Map.of("error", "Loan could not be approved: " + e.getMessage()));
+            }
+        });
+
+        app.post("/api/applications/{id}/reject", ctx -> {
+            int employeeId;
+            try {
+                employeeId = Integer.parseInt(ctx.formParam("employeeId"));
+            } catch (NumberFormatException e) {
+                ctx.status(400).json(Map.of("error", "employeeId is required"));
+                return;
+            }
+            if (!employees.canApproveLoans(employeeId)) {
+                ctx.status(403).json(Map.of("error", "Only loan officers and managers can reject loans"));
+                return;
+            }
+            int id = Integer.parseInt(ctx.pathParam("id"));
+            if (!applications.deleteApplication(id)) {
+                ctx.status(404).json(Map.of("error", "Loan request not found"));
+                return;
+            }
+            ctx.status(200).json(Map.of("id", id));
         });
 
         app.get("/api/employees/{id}/loans", ctx -> {
@@ -232,13 +298,29 @@ public class App {
         });
 
         app.post("/api/payments", ctx -> {
-            int id = payments.makePayment(new LoanPayment(
-                0,
-                Integer.parseInt(ctx.formParam("loanId")),
-                LocalDate.now(),
-                Double.parseDouble(ctx.formParam("amount"))),
-                Integer.parseInt(ctx.formParam("accountId")), master);
-            ctx.status(201).json(Map.of("id", id));
+            LoanPayment payment;
+            int accountId;
+            try {
+                payment = new LoanPayment(
+                    0,
+                    Integer.parseInt(ctx.formParam("loanId")),
+                    LocalDate.now(),
+                    Double.parseDouble(ctx.formParam("amount")));
+                accountId = Integer.parseInt(ctx.formParam("accountId"));
+            } catch (NumberFormatException | NullPointerException e) {
+                ctx.status(400).json(Map.of("error", "loanId, accountId and amount are required numbers"));
+                return;
+            }
+            try {
+                int id = payments.makePayment(payment, accountId, master);
+                ctx.status(201).json(Map.of("id", id));
+            } catch (SQLException e) {
+                // the balance >= 0 CHECK on Account fails when the paying account is short (rolled back)
+                String message = e.getMessage() != null && e.getMessage().toLowerCase().contains("check constraint")
+                    ? "Not enough money in the paying account"
+                    : e.getMessage();
+                ctx.status(400).json(Map.of("error", message));
+            }
         });
 
         app.start(8080);

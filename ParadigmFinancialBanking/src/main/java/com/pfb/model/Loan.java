@@ -10,6 +10,7 @@ public class Loan {
     private int processorId; // employee_id of the employee who granted the loan
     private LocalDate startDate;
     private double amount;
+    private double amountPaid; // calculated from LoanPayment, see getAmountPaid()
 
     public Loan(int loanId, double interestRate, String loanType, int accountId, int processorId, LocalDate startDate, double amount) {
         this.loanId = loanId;
@@ -75,5 +76,28 @@ public class Loan {
 
     public void setProcessorId(int processorId) {
         this.processorId = processorId;
+    }
+
+    // Sum of all LoanPayments for this loan. Not a column: LoanDAO calculates it with SUM().
+    public double getAmountPaid() {
+        return amountPaid;
+    }
+
+    public void setAmountPaid(double amountPaid) {
+        this.amountPaid = amountPaid;
+    }
+
+    // Simple (flat) interest: principal plus interest_rate percent of it, rounded to cents.
+    public double getTotalDue() {
+        return Math.round(amount * (1 + interestRate / 100) * 100) / 100.0;
+    }
+
+    // What the customer still owes; never below zero.
+    public double getRemainingBalance() {
+        return Math.max(0, Math.round((getTotalDue() - amountPaid) * 100) / 100.0);
+    }
+
+    public boolean isPaidOff() {
+        return getRemainingBalance() == 0;
     }
 }
