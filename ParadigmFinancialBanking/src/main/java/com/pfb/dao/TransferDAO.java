@@ -10,8 +10,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class TransferDAO {
-    // Returns the auto-generated transfer_id
-    public int addTransfer(Transfer transfer) throws SQLException {
+    // TransferDebit and TransferCredit triggers in the schema move the money. Returns the auto-generated transfer_id
+    public int makeTransfer(Transfer transfer) throws SQLException {
         String sql = """
             INSERT INTO Transfer (sender_id, receiver_id, amount, transfer_date)
             VALUES (?, ?, ?, ?)
@@ -33,46 +33,6 @@ public class TransferDAO {
                 int id = keys.getInt(1);
                 transfer.setTransferId(id);
                 return id;
-            }
-        }
-    }
-
-    // Returns the auto-generated transfer_id
-    public int makeTransfer(Transfer transfer) throws SQLException {
-        try (Connection connection = Db.getConnection()) {
-            connection.setAutoCommit(false);
-
-            try (
-                PreparedStatement debit = connection.prepareStatement("UPDATE Account SET balance = balance - ? WHERE account_id = ?");
-                PreparedStatement credit = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
-                PreparedStatement insert = connection.prepareStatement("INSERT INTO Transfer (sender_id, receiver_id, amount, transfer_date) VALUES (?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
-            ) {
-                debit.setDouble(1, transfer.getAmount());
-                debit.setInt(2, transfer.getSenderId());
-                debit.executeUpdate();
-
-                credit.setDouble(1, transfer.getAmount());
-                credit.setInt(2, transfer.getReceiverId());
-                credit.executeUpdate();
-
-                insert.setInt(1, transfer.getSenderId());
-                insert.setInt(2, transfer.getReceiverId());
-                insert.setDouble(3, transfer.getAmount());
-                insert.setDate(4, java.sql.Date.valueOf(transfer.getTransferDate()));
-                insert.executeUpdate();
-
-                int id;
-                try (ResultSet keys = insert.getGeneratedKeys()) {
-                    keys.next();
-                    id = keys.getInt(1);
-                }
-
-                connection.commit();
-                transfer.setTransferId(id);
-                return id;
-            } catch (SQLException e) {
-                connection.rollback();
-                throw e;
             }
         }
     }
