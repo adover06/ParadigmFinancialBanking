@@ -43,7 +43,7 @@ CREATE TABLE Transfer (
     transfer_date DATE NOT NULL,
     FOREIGN KEY (sender_id) REFERENCES Account(account_id),
     FOREIGN KEY (receiver_id) REFERENCES Account(account_id),
-    CHECK (amount >0)
+    CHECK (sender_id <> receiver_id)
 );
 
 CREATE TABLE Employee (
@@ -61,11 +61,13 @@ CREATE TABLE Loan (
     interest_rate DECIMAL(5,2) NOT NULL CHECK (interest_rate >= 0),
     loan_type VARCHAR(20) NOT NULL,
     account_id INT NOT NULL,
-    processor_id INT NOT NULL,
+    processor_id INT,
     start_date DATE NOT NULL,
     amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
     FOREIGN KEY (account_id) REFERENCES Account(account_id),
-    FOREIGN KEY (processor_id) REFERENCES Employee(employee_id),
+    FOREIGN KEY (processor_id) REFERENCES Employee(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL,
     CHECK (loan_type IN ('PERSONAL', 'AUTO', 'HOME'))
 );
 
@@ -74,8 +76,7 @@ CREATE TABLE LoanPayment (
     loan_id INT NOT NULL,
     payment_date DATE NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
-    FOREIGN KEY (loan_id) REFERENCES Loan(loan_id),
-    CHECK (amount > 0)
+    FOREIGN KEY (loan_id) REFERENCES Loan(loan_id)
 );
 
 -- A customer's pending request for a loan. Approving it creates a Loan row
@@ -88,4 +89,6 @@ CREATE TABLE LoanApplication (
     amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
     request_date DATE NOT NULL,
     FOREIGN KEY (account_id) REFERENCES Account(account_id)
+        ON DELETE CASCADE,
+    CHECK (loan_type IN ('PERSONAL', 'AUTO', 'HOME'))
 );
