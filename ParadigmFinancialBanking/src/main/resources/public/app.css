@@ -10,6 +10,8 @@
     --input-border: #333;
     --accent: #c9a45c;
     --accent-hover: #d9b872;
+    --danger: #ff6b6b;
+    --success: #5cc98a;
 }
 
 body {
@@ -172,10 +174,21 @@ button {
 }
 
 
+/* softer red for delete buttons */
 .danger {
     background: none;
-    border: 1px solid red;
-    color: red;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+}
+
+/* stops delete buttons turning gold on hover */
+.danger:hover {
+    background: rgba(255, 107, 107, 0.1);
+}
+
+/* space between the form box and the delete button on settings */
+main > .danger {
+    margin-top: 24px;
 }
 
 dialog {
@@ -189,8 +202,10 @@ dialog::backdrop {
     background: rgba(0, 0, 0, 0.7);
 }
 
-/* box around forms on pages with the sidebar */
-aside ~ main > form {
+/* box around forms on pages with the sidebar
+   (second line is for forms inside a section, like grant loan on the employee page) */
+aside ~ main > form,
+aside ~ main > section > form {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -200,14 +215,36 @@ aside ~ main > form {
 /* inputs and button fill the box */
 aside ~ main > form input,
 aside ~ main > form select,
-aside ~ main > form button {
+aside ~ main > form button,
+aside ~ main > section > form input,
+aside ~ main > section > form button {
     max-width: none;
     width: 100%;
 }
 
-aside ~ main > form button {
+aside ~ main > form button,
+aside ~ main > section > form button {
     margin-top: 12px;
     padding: 10px 16px;
+}
+
+/* message after submitting a form, hidden when empty */
+#status:not(:empty) {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* success in green, errors in red */
+#status.ok {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+#status.error {
+    color: var(--danger);
+    border-color: var(--danger);
 }
 
 /* loans page, one card per loan */
@@ -294,4 +331,11 @@ body.login form button {
 
 body.login section > p:last-child {
     margin-bottom: 0;
+}
+
+/* message lines up with the login box */
+body.login #status {
+    max-width: 400px;
+    margin: 16px auto 0;
+    box-sizing: border-box;
 }

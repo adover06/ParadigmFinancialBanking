@@ -125,6 +125,7 @@
             document.getElementById("status").textContent = res.ok
                 ? "Loan #" + data.id + " granted"
                 : (data.error || "Error");
+            document.getElementById("status").className = res.ok ? "ok" : "error";
             if (res.ok) {
                 e.target.reset();
                 document.getElementById("accountInfo").textContent = "";

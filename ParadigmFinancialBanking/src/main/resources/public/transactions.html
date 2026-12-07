@@ -53,6 +53,7 @@
             e.preventDefault();
             const res = await fetch("/api/transactions", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
             document.getElementById("status").textContent = res.ok ? "Done! Your Transaction ID is " + (await res.json()).id : "Error";
+            document.getElementById("status").className = res.ok ? "ok" : "error";
         };
 
         loadAccounts();

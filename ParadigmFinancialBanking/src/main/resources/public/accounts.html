@@ -50,6 +50,7 @@
             data.append("customerId", id);
             const res = await fetch("/api/accounts", { method: "POST", body: data });
             document.getElementById("status").textContent = res.ok ? "Opened! Your Account ID is " + (await res.json()).id : "Error";
+            document.getElementById("status").className = res.ok ? "ok" : "error";
         };
     </script>
 </body>
