@@ -63,6 +63,7 @@ class LoanDAOTest extends DbTestBase {
         assertNotNull(saved);
         assertEquals(borrower, saved.getAccountId());
         assertEquals(officer, saved.getProcessorId());
+        assertEquals("Test Employee", saved.getProcessorName());
         assertEquals(2_500, saved.getAmount(), DELTA);
         assertEquals(4.5, saved.getInterestRate(), DELTA);
         assertEquals("AUTO", saved.getLoanType());
@@ -111,6 +112,7 @@ class LoanDAOTest extends DbTestBase {
 
         List<Loan> byCustomer = loans.findLoansByCustomerId(customer);
         assertEquals(List.of(first, second), byCustomer.stream().map(Loan::getLoanId).toList());
+        assertTrue(byCustomer.stream().allMatch(l -> "Test Employee".equals(l.getProcessorName())));
 
         List<Loan> byOfficer = loans.findLoansByProcessorId(officer);
         assertEquals(List.of(first, second), byOfficer.stream().map(Loan::getLoanId).toList());

@@ -85,7 +85,7 @@
                 text("p", "dim", "Paid " + money(l.amountPaid) + " of " + money(l.totalDue)
                     + " (" + money(l.amount) + " borrowed + " + l.interestRate + "% interest)"),
                 text("p", "dim", "Account #" + l.accountId + " · Started " + date(l.startDate)
-                    + " · Approved by employee #" + l.processorId));
+                    + (l.processorName ? " · Approved by " + l.processorName : " · Approver unavailable")));
             return card;
         }
 

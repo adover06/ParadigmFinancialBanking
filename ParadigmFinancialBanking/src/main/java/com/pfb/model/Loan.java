@@ -8,6 +8,7 @@ public class Loan {
     private String loanType;
     private int accountId;
     private int processorId; // employee_id of the employee who granted the loan
+    private String processorName;
     private LocalDate startDate;
     private double amount;
     private double amountPaid; // calculated from LoanPayment, see getAmountPaid()
@@ -76,6 +77,14 @@ public class Loan {
 
     public void setProcessorId(int processorId) {
         this.processorId = processorId;
+    }
+
+    public String getProcessorName() {
+        return processorName;
+    }
+
+    public void setProcessorName(String processorName) {
+        this.processorName = processorName;
     }
 
     // Sum of all LoanPayments for this loan. Not a column: LoanDAO calculates it with SUM().

@@ -104,8 +104,12 @@ public class LoanDAO {
     }
 
     public Loan findLoanById(int loanId) {
-        //from virtual view:
-        String sql = "SELECT * FROM LoanStatus WHERE loan_id = ?";
+        String sql = """
+            SELECT LoanStatus.*, Employee.name AS processor_name
+            FROM LoanStatus
+            LEFT JOIN Employee ON Employee.employee_id = LoanStatus.processor_id
+            WHERE LoanStatus.loan_id = ?
+            """;
 
         try (
             Connection connection = Db.getConnection();
@@ -115,7 +119,7 @@ public class LoanDAO {
 
             try (ResultSet result = statement.executeQuery()) {
                 if (result.next()) {
-                    return mapLoan(result);
+                    return mapLoanWithProcessorName(result);
                 }
             }
         } catch (SQLException e) {
@@ -126,11 +130,12 @@ public class LoanDAO {
 
     // All loans held by any of the customer's accounts
     public List<Loan> findLoansByCustomerId(int customerId) throws SQLException {
-        //From virtual view:
         String sql = """
-            SELECT LoanStatus.* FROM LoanStatus, Account
-            WHERE LoanStatus.account_id = Account.account_id
-            AND Account.customer_id = ?
+            SELECT LoanStatus.*, Employee.name AS processor_name
+            FROM LoanStatus
+            JOIN Account ON LoanStatus.account_id = Account.account_id
+            LEFT JOIN Employee ON Employee.employee_id = LoanStatus.processor_id
+            WHERE Account.customer_id = ?
             ORDER BY LoanStatus.loan_id
             """;
         return findLoans(sql, customerId);
@@ -138,8 +143,13 @@ public class LoanDAO {
 
     // All loans granted by a given employee
     public List<Loan> findLoansByProcessorId(int employeeId) throws SQLException {
-        //From virtual view
-        String sql = "SELECT * FROM LoanStatus WHERE processor_id = ? ORDER BY loan_id";
+        String sql = """
+            SELECT LoanStatus.*, Employee.name AS processor_name
+            FROM LoanStatus
+            LEFT JOIN Employee ON Employee.employee_id = LoanStatus.processor_id
+            WHERE LoanStatus.processor_id = ?
+            ORDER BY LoanStatus.loan_id
+            """;
         return findLoans(sql, employeeId);
     }
 
@@ -154,7 +164,7 @@ public class LoanDAO {
 
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
-                    list.add(mapLoan(result));
+                    list.add(mapLoanWithProcessorName(result));
                 }
             }
         }
@@ -181,6 +191,12 @@ public class LoanDAO {
             result.getDouble("amount")
         );
         loan.setAmountPaid(result.getDouble("amount_paid"));
+        return loan;
+    }
+
+    private static Loan mapLoanWithProcessorName(ResultSet result) throws SQLException {
+        Loan loan = mapLoan(result);
+        loan.setProcessorName(result.getString("processor_name"));
         return loan;
     }
 }
