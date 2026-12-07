@@ -275,6 +275,38 @@ aside ~ main > section > form button {
     font-size: 14px;
 }
 
+/* how much of a loan has been paid back */
+.progress {
+    height: 6px;
+    margin: 4px 0 10px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+}
+
+.progress > div {
+    height: 100%;
+    background: var(--success);
+}
+
+/* cancel button on a pending request card */
+.loan > button {
+    margin-top: 12px;
+}
+
+/* employee review card: rate input, approve and reject on one line */
+.loan-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.loan-actions input,
+.loan-actions button {
+    margin: 0;
+}
+
 /* login page */
 
 /* keep everything at center */

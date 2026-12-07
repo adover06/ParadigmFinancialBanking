@@ -24,9 +24,25 @@
 
     <main>
 
+    <h2>Request a Loan</h2>
+    <form id="request">
+        <select name="accountId" id="account" required></select>
+        <select name="type" required>
+            <option value="PERSONAL">Personal</option>
+            <option value="AUTO">Auto</option>
+            <option value="HOME">Home</option>
+        </select>
+        <input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required>
+        <button>Submit Request</button>
+    </form>
+    <p id="status"></p>
+    <p class="dim">A loan officer will review your request. Approved funds go straight into the chosen account.</p>
+
+    <h2>Pending Requests</h2>
+    <div id="pending"></div>
+
     <h2>Your Loans</h2>
     <div id="loans"></div>
-    <p class="dim">Loans are granted by a Paradigm Financial loan officer. Contact a branch with your account ID to apply.</p>
     </main>
 
     <script>
@@ -50,17 +66,26 @@
             return el;
         }
 
-        // one card per loan
+        // one card per loan: remaining balance up top, then a bar showing how much is paid
         function loanCard(l) {
             const card = text("div", "loan", "");
             const top = text("div", "loan-top", "");
             top.append(
                 text("strong", "", title(l.loanType) + " loan"),
-                text("strong", "loan-amount", money(l.amount)));
+                text("strong", "loan-amount", l.paidOff ? "Paid off" : money(l.remainingBalance) + " left"));
+
+            const bar = text("div", "progress", "");
+            const fill = text("div", "", "");
+            fill.style.width = Math.min(100, l.amountPaid / l.totalDue * 100) + "%";
+            bar.append(fill);
+
             card.append(
                 top,
-                text("p", "dim", l.interestRate + "% interest · Account #" + l.accountId),
-                text("p", "dim", "Started " + date(l.startDate) + " · Granted by employee #" + l.processorId));
+                bar,
+                text("p", "dim", "Paid " + money(l.amountPaid) + " of " + money(l.totalDue)
+                    + " (" + money(l.amount) + " borrowed + " + l.interestRate + "% interest)"),
+                text("p", "dim", "Account #" + l.accountId + " · Started " + date(l.startDate)
+                    + " · Approved by employee #" + l.processorId));
             return card;
         }
 
@@ -71,6 +96,66 @@
                 : [text("p", "dim", "You don't have any loans.")]));
         }
 
+        // one card per pending request, with a button to cancel it
+        function pendingCard(a) {
+            const card = text("div", "loan", "");
+            const top = text("div", "loan-top", "");
+            top.append(
+                text("strong", "", title(a.loanType) + " loan request"),
+                text("strong", "loan-amount", money(a.amount)));
+            const cancel = text("button", "danger", "Cancel Request");
+            cancel.onclick = async () => {
+                if (!confirm("Cancel this loan request?")) return;
+                const res = await fetch("/api/applications/" + a.applicationId + "/cancel",
+                    { method: "POST", body: new URLSearchParams({ customerId: id }) });
+                showStatus(res.ok, res.ok ? "Request cancelled" : "Could not cancel request");
+                loadPending();
+            };
+            card.append(
+                top,
+                text("p", "dim", "Account #" + a.accountId + " · Requested " + date(a.requestDate) + " · Awaiting review"),
+                cancel);
+            return card;
+        }
+
+        async function loadPending() {
+            const apps = await (await fetch("/api/customers/" + id + "/applications")).json();
+            document.getElementById("pending").replaceChildren(...(apps.length
+                ? apps.map(pendingCard)
+                : [text("p", "dim", "You have no pending requests.")]));
+        }
+
+        async function loadAccounts() {
+            const accounts = await (await fetch("/api/customers/" + id + "/accounts")).json();
+            for (const a of accounts.filter(a => a.accountType !== "MASTER")) {
+                const o = document.createElement("option");
+                o.value = a.accountId;
+                o.textContent = "#" + a.accountId + " " + title(a.accountType) + " " + money(a.balance);
+                document.getElementById("account").appendChild(o);
+            }
+        }
+
+        function showStatus(ok, message) {
+            const status = document.getElementById("status");
+            status.textContent = message;
+            status.className = ok ? "ok" : "error";
+        }
+
+        document.getElementById("request").onsubmit = async e => {
+            e.preventDefault();
+            const body = new URLSearchParams(new FormData(e.target));
+            body.set("customerId", id);
+            const res = await fetch("/api/applications", { method: "POST", body });
+            const data = await res.json().catch(() => ({}));
+            showStatus(res.ok, res.ok ? "Request #" + data.id + " submitted" : (data.error || "Error"));
+            if (res.ok) {
+                e.target.reset();
+                loadPending();
+            }
+        };
+
+        loadAccounts();
+        loadPending();
         loadLoans();
     </script>
 </body>

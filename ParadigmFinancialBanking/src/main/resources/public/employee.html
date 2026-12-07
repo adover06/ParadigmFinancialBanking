@@ -25,25 +25,18 @@
             <ul class="rows" id="profile"></ul>
         </section>
 
-        <section id="grantSection" hidden>
-            <h2>Grant Loan</h2>
-            <form id="grant">
-                <input name="accountId" id="accountId" placeholder="Customer account ID" required>
-                <p class="dim" id="accountInfo"></p>
-                <input name="type" placeholder="Loan type (e.g. Auto, Home)" required>
-                <input name="amount" placeholder="Amount" required>
-                <input name="interestRate" placeholder="Interest rate % (default 5)">
-                <button>Grant</button>
-            </form>
+        <section id="reviewSection" hidden>
+            <h2>Pending Loan Requests</h2>
             <p id="status"></p>
+            <div id="queue"></div>
         </section>
 
         <section id="grantedSection" hidden>
-            <h2>Loans You Granted</h2>
+            <h2>Loans You Approved</h2>
             <ul class="rows" id="granted"></ul>
         </section>
 
-        <p class="dim" id="noPermission" hidden>Only loan officers and managers can grant loans.</p>
+        <p class="dim" id="noPermission" hidden>Only loan officers and managers can review loan requests.</p>
     </main>
 
     <script>
@@ -82,12 +75,15 @@
                 row("Hire date", e.hireDate.join("-"))
             );
 
-            // UI hint only; the server re-checks the position on every grant.
+            // UI hint only; the server re-checks the position on every approve/reject.
             const canGrant = LOAN_POSITIONS.includes(e.position);
-            document.getElementById("grantSection").hidden = !canGrant;
+            document.getElementById("reviewSection").hidden = !canGrant;
             document.getElementById("grantedSection").hidden = !canGrant;
             document.getElementById("noPermission").hidden = canGrant;
-            if (canGrant) loadGranted();
+            if (canGrant) {
+                loadQueue();
+                loadGranted();
+            }
         }
 
         // Keep in sync with EmployeeDAO.canApproveLoans
@@ -99,39 +95,83 @@
             const list = document.getElementById("granted");
             list.replaceChildren(...(loans.length
                 ? loans.map(l => row("#" + l.loanId + " " + l.loanType + " to acct #" + l.accountId + " at " + l.interestRate + "%", money(l.amount)))
-                : [row("No loans granted yet", "")]));
+                : [row("No loans approved yet", "")]));
         }
 
-        // Show who owns the account before granting
-        document.getElementById("accountId").onchange = async e => {
-            const info = document.getElementById("accountInfo");
-            info.textContent = "";
-            if (!e.target.value) return;
-            const res = await fetch("/api/accounts/" + encodeURIComponent(e.target.value));
-            if (!res.ok) {
-                info.textContent = "Account not found";
-                return;
-            }
-            const a = await res.json();
-            info.textContent = a.accountType + " account of customer #" + a.customerId + ", balance " + money(a.balance);
-        };
+        // [2026, 3, 1] -> "Mar 1, 2026"
+        const date = d => new Date(d[0], d[1] - 1, d[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        const title = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
-        document.getElementById("grant").onsubmit = async e => {
-            e.preventDefault();
-            const body = new URLSearchParams(new FormData(e.target));
-            body.set("employeeId", id);
-            const res = await fetch("/api/loans", { method: "POST", body });
+        function el(tag, className, value) {
+            const e = document.createElement(tag);
+            e.className = className;
+            e.textContent = value;
+            return e;
+        }
+
+        function showStatus(ok, message) {
+            const status = document.getElementById("status");
+            status.textContent = message;
+            status.className = ok ? "ok" : "error";
+        }
+
+        // one card per pending request: details, interest rate, approve / reject
+        function requestCard(app, account) {
+            const card = el("div", "loan", "");
+            const top = el("div", "loan-top", "");
+            top.append(
+                el("strong", "", "#" + app.applicationId + " " + title(app.loanType) + " loan"),
+                el("strong", "loan-amount", money(app.amount)));
+
+            const owner = account
+                ? title(account.accountType) + " account #" + app.accountId + " of customer #" + account.customerId + ", balance " + money(account.balance)
+                : "Account #" + app.accountId;
+
+            const rate = el("input", "", "");
+            rate.type = "number";
+            rate.min = "0";
+            rate.step = "0.01";
+            rate.placeholder = "Interest rate % (default 5)";
+
+            const approve = el("button", "", "Approve");
+            approve.onclick = () => decide(app, "approve", { interestRate: rate.value });
+            const reject = el("button", "danger", "Reject");
+            reject.onclick = () => {
+                if (confirm("Reject request #" + app.applicationId + "?")) decide(app, "reject", {});
+            };
+
+            const actions = el("div", "loan-actions", "");
+            actions.append(rate, approve, reject);
+            card.append(top, el("p", "dim", owner), el("p", "dim", "Requested " + date(app.requestDate)), actions);
+            return card;
+        }
+
+        async function decide(app, action, fields) {
+            const body = new URLSearchParams({ ...fields, employeeId: id });
+            const res = await fetch("/api/applications/" + app.applicationId + "/" + action, { method: "POST", body });
             const data = await res.json().catch(() => ({}));
-            document.getElementById("status").textContent = res.ok
-                ? "Loan #" + data.id + " granted"
-                : (data.error || "Error");
-            document.getElementById("status").className = res.ok ? "ok" : "error";
-            if (res.ok) {
-                e.target.reset();
-                document.getElementById("accountInfo").textContent = "";
-                loadGranted();
+            if (!res.ok) {
+                showStatus(false, data.error || "Error");
+            } else if (action === "approve") {
+                showStatus(true, "Request #" + app.applicationId + " approved as loan #" + data.id);
+            } else {
+                showStatus(true, "Request #" + app.applicationId + " rejected");
             }
-        };
+            loadQueue();
+            loadGranted();
+        }
+
+        async function loadQueue() {
+            const apps = await (await fetch("/api/employees/" + id + "/applications")).json();
+            // look up each borrowing account so the officer can see who is asking
+            const accounts = await Promise.all(apps.map(async a => {
+                const res = await fetch("/api/accounts/" + a.accountId);
+                return res.ok ? res.json() : null;
+            }));
+            document.getElementById("queue").replaceChildren(...(apps.length
+                ? apps.map((a, i) => requestCard(a, accounts[i]))
+                : [el("p", "dim", "No pending requests.")]));
+        }
 
         load();
     </script>
