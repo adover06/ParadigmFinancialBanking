@@ -13,8 +13,10 @@ import com.pfb.model.Loan;
 
 public class LoanDAO {
 
-    private static final String LOAN_COLUMNS =
-        "Loan.loan_id, Loan.interest_rate, Loan.loan_type, Loan.account_id, Loan.processor_id, Loan.start_date, Loan.amount";
+    // amount_paid is the total of the loan's payments (0 if none), used for the remaining balance
+    static final String LOAN_COLUMNS =
+        "Loan.loan_id, Loan.interest_rate, Loan.loan_type, Loan.account_id, Loan.processor_id, Loan.start_date, Loan.amount, "
+        + "COALESCE((SELECT SUM(LoanPayment.amount) FROM LoanPayment WHERE LoanPayment.loan_id = Loan.loan_id), 0) AS amount_paid";
 
     // Inserts a Loan row only (no money movement). Returns the auto-generated loan_id.
     public int addLoan(Loan loan) throws SQLException {
@@ -52,41 +54,51 @@ public class LoanDAO {
         try (Connection connection = Db.getConnection()) {
             connection.setAutoCommit(false);
 
-            try (
-                PreparedStatement debit = connection.prepareStatement("UPDATE Account SET balance = balance - ? WHERE account_id = ?");
-                PreparedStatement credit = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
-                PreparedStatement insert = connection.prepareStatement("""
-                    INSERT INTO Loan (interest_rate, loan_type, account_id, processor_id, start_date, amount)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """, Statement.RETURN_GENERATED_KEYS);
-            ) {
-                debit.setDouble(1, loan.getAmount());
-                debit.setInt(2, masterAccountId);
-                if (debit.executeUpdate() == 0) {
-                    throw new SQLException("Master account not found");
-                }
-
-                credit.setDouble(1, loan.getAmount());
-                credit.setInt(2, loan.getAccountId());
-                if (credit.executeUpdate() == 0) {
-                    throw new SQLException("Account not found");
-                }
-
-                bindInsert(insert, loan);
-                insert.executeUpdate();
-
-                int id;
-                try (ResultSet keys = insert.getGeneratedKeys()) {
-                    keys.next();
-                    id = keys.getInt(1);
-                }
-
+            try {
+                int id = fundAndInsert(connection, loan, masterAccountId);
                 connection.commit();
-                loan.setLoanId(id);
                 return id;
             } catch (SQLException e) {
                 connection.rollback();
                 throw e;
+            }
+        }
+    }
+
+    /**
+     * Moves the loan amount from the master account to the borrower and inserts the
+     * Loan row, using the caller's connection so it can be part of a larger
+     * transaction (see LoanApplicationDAO.approveApplication). Does not commit.
+     */
+    static int fundAndInsert(Connection connection, Loan loan, int masterAccountId) throws SQLException {
+        try (
+            PreparedStatement debit = connection.prepareStatement("UPDATE Account SET balance = balance - ? WHERE account_id = ?");
+            PreparedStatement credit = connection.prepareStatement("UPDATE Account SET balance = balance + ? WHERE account_id = ?");
+            PreparedStatement insert = connection.prepareStatement("""
+                INSERT INTO Loan (interest_rate, loan_type, account_id, processor_id, start_date, amount)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, Statement.RETURN_GENERATED_KEYS);
+        ) {
+            debit.setDouble(1, loan.getAmount());
+            debit.setInt(2, masterAccountId);
+            if (debit.executeUpdate() == 0) {
+                throw new SQLException("Master account not found");
+            }
+
+            credit.setDouble(1, loan.getAmount());
+            credit.setInt(2, loan.getAccountId());
+            if (credit.executeUpdate() == 0) {
+                throw new SQLException("Account not found");
+            }
+
+            bindInsert(insert, loan);
+            insert.executeUpdate();
+
+            try (ResultSet keys = insert.getGeneratedKeys()) {
+                keys.next();
+                int id = keys.getInt(1);
+                loan.setLoanId(id);
+                return id;
             }
         }
     }
@@ -155,8 +167,8 @@ public class LoanDAO {
         statement.setDouble(6, loan.getAmount());
     }
 
-    private static Loan mapLoan(ResultSet result) throws SQLException {
-        return new Loan(
+    static Loan mapLoan(ResultSet result) throws SQLException {
+        Loan loan = new Loan(
             result.getInt("loan_id"),
             result.getDouble("interest_rate"),
             result.getString("loan_type"),
@@ -165,5 +177,7 @@ public class LoanDAO {
             result.getDate("start_date").toLocalDate(),
             result.getDouble("amount")
         );
+        loan.setAmountPaid(result.getDouble("amount_paid"));
+        return loan;
     }
 }
