@@ -8,9 +8,9 @@ public class Transaction {
     private int accountId;
     private LocalDate transactionDate;
     public Transaction(int transactionId, double amount, int accountId, LocalDate transactionDate) {
-        this.transactionId = transactionId;
+        this.transactionId = transactionId; // Primary Key
         this.amount = amount;
-        this.accountId = accountId;
+        this.accountId = accountId; // Foreign Key
         this.transactionDate = transactionDate;
     }
     

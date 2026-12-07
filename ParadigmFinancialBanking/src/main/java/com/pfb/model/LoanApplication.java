@@ -11,8 +11,8 @@ public class LoanApplication {
     private LocalDate requestDate;
 
     public LoanApplication(int applicationId, int accountId, String loanType, double amount, LocalDate requestDate) {
-        this.applicationId = applicationId;
-        this.accountId = accountId;
+        this.applicationId = applicationId; // Primary Key
+        this.accountId = accountId; // Foreign Key
         this.loanType = loanType;
         this.amount = amount;
         this.requestDate = requestDate;
