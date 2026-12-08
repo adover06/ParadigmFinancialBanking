@@ -103,6 +103,33 @@ public class App {
             }
         });
 
+        // Employee sign-up. Hire date is the day the account is created.
+        app.post("/api/employees", ctx -> {
+            String position = ctx.formParam("position");
+            if (position == null || !java.util.List.of("MANAGER", "LOAN_OFFICER", "TELLER").contains(position)) {
+                ctx.status(400).json(Map.of("error", "Position must be MANAGER, LOAN_OFFICER or TELLER"));
+                return;
+            }
+            try {
+                int id = employees.addEmployee(new Employee(
+                    0,
+                    ctx.formParam("name"),
+                    ctx.formParam("email"),
+                    ctx.formParam("phone"),
+                    position,
+                    LocalDate.now()));
+                ctx.status(201).json(Map.of("id", id));
+            } catch (SQLException e) {
+                // most likely the UNIQUE email constraint, or a missing field
+                ctx.status(400).json(Map.of("error", "Could not create employee (is that email already in use?)"));
+            }
+        });
+
+        app.post("/api/employees/delete/{id}", ctx -> {
+            boolean success = employees.deleteEmployee(Integer.parseInt(ctx.pathParam("id")));
+            ctx.status(success ? 200 : 404);
+        });
+
         app.get("/api/customers/{id}/accounts", ctx -> {
             ctx.json(accounts.findAccountsByCustomerId(Integer.parseInt(ctx.pathParam("id"))));
         });

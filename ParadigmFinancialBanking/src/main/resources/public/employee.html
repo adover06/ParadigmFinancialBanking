@@ -23,7 +23,18 @@
         <section>
             <h2>Profile</h2>
             <ul class="rows" id="profile"></ul>
+            <button id="openDelete" class="danger">Delete account</button>
+            <p id="profileStatus"></p>
         </section>
+
+        <dialog id="deleteDialog">
+            <form id="deleteForm" method="dialog">
+                <p>Enter your email to delete your employee account. Loans you approved will stay, but show no approver.</p>
+                <input name="email" type="email" placeholder="Email" required>
+                <button class="danger">Delete</button>
+                <button type="button" onclick="deleteDialog.close()">Cancel</button>
+            </form>
+        </dialog>
 
         <section id="reviewSection" hidden>
             <h2>Pending Loan Requests</h2>
@@ -64,6 +75,7 @@
                 return;
             }
             const e = await res.json();
+            employeeEmail = e.email;
             document.getElementById("greeting").textContent = "Welcome, " + e.name.split(" ")[0];
 
             document.getElementById("profile").replaceChildren(
@@ -172,6 +184,33 @@
                 ? apps.map((a, i) => requestCard(a, accounts[i]))
                 : [el("p", "dim", "No pending requests.")]));
         }
+
+        let employeeEmail = null;
+        const deleteDialog = document.getElementById("deleteDialog");
+        const deleteForm = document.getElementById("deleteForm");
+
+        function showProfileStatus(message) {
+            const status = document.getElementById("profileStatus");
+            status.textContent = message;
+            status.className = "error";
+        }
+
+        document.getElementById("openDelete").onclick = () => deleteDialog.showModal();
+
+        deleteForm.onsubmit = async e => {
+            e.preventDefault();
+            deleteDialog.close();
+            if (deleteForm.elements["email"].value !== employeeEmail) {
+                showProfileStatus("Email does not match");
+                return;
+            }
+            const res = await fetch("/api/employees/delete/" + id, { method: "POST" });
+            if (res.ok) {
+                location.href = "/login.html";
+            } else {
+                showProfileStatus("Error deleting account");
+            }
+        };
 
         load();
     </script>

@@ -186,8 +186,9 @@ button {
     background: rgba(255, 107, 107, 0.1);
 }
 
-/* space between the form box and the delete button on settings */
-main > .danger {
+/* space above the delete button on settings and the employee profile */
+main > .danger,
+#openDelete {
     margin-top: 24px;
 }
 

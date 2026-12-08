@@ -26,6 +26,23 @@
             <input name="id" placeholder="Employee ID" required>
             <button>Log In</button>
         </form>
+        <p><a href="#" id="showEmployeeSignup">New employee?</a></p>
+    </section>
+
+    <section id="employeeSignupView" hidden>
+        <h2>Create Employee <a href="#" id="showEmployeeLogin">Have an ID?</a></h2>
+        <form id="employeeSignup">
+            <input name="name" placeholder="Name" required>
+            <input name="email" type="email" placeholder="Email" required>
+            <input name="phone" placeholder="Phone" required>
+            <select name="position" required>
+                <option value="" disabled selected>Position</option>
+                <option value="TELLER">Teller</option>
+                <option value="LOAN_OFFICER">Loan officer</option>
+                <option value="MANAGER">Manager</option>
+            </select>
+            <button>Create</button>
+        </form>
     </section>
 
     <section id="signupView" hidden>
@@ -43,7 +60,7 @@
 
     <section id="createdView" hidden>
         <h2>Welcome</h2>
-        <p>Your Customer ID is <strong id="newId"></strong>. You'll need it to log in.</p>
+        <p>Your <span id="newIdKind">Customer</span> ID is <strong id="newId"></strong>. You'll need it to log in.</p>
         <button id="continue">Continue</button>
     </section>
 
@@ -54,7 +71,7 @@
         const status = document.getElementById("status");
 
         function show(view) {
-            for (const v of ["loginView", "employeeView", "signupView", "createdView"]) {
+            for (const v of ["loginView", "employeeView", "employeeSignupView", "signupView", "createdView"]) {
                 document.getElementById(v).hidden = v !== view;
             }
             status.textContent = "";
@@ -64,6 +81,27 @@
         document.getElementById("showLogin").onclick = e => { e.preventDefault(); show("loginView"); };
         document.getElementById("showEmployee").onclick = e => { e.preventDefault(); show("employeeView"); };
         document.getElementById("showCustomer").onclick = e => { e.preventDefault(); show("loginView"); };
+        document.getElementById("showEmployeeSignup").onclick = e => { e.preventDefault(); show("employeeSignupView"); };
+        document.getElementById("showEmployeeLogin").onclick = e => { e.preventDefault(); show("employeeView"); };
+
+        function showCreated(kind, id, page) {
+            document.getElementById("newIdKind").textContent = kind;
+            document.getElementById("newId").textContent = id;
+            document.getElementById("continue").onclick = () => location.href = page + "?id=" + id;
+            show("createdView");
+        }
+
+        document.getElementById("employeeSignup").onsubmit = async e => {
+            e.preventDefault();
+            const res = await fetch("/api/employees", { method: "POST", body: new URLSearchParams(new FormData(e.target)) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                status.textContent = data.error || "Error creating employee";
+                status.className = "error";
+                return;
+            }
+            showCreated("Employee", data.id, "/employee.html");
+        };
 
         document.getElementById("employeeLogin").onsubmit = async e => {
             e.preventDefault();
@@ -97,10 +135,7 @@
                 status.className = "error";
                 return;
             }
-            const id = (await res.json()).id;
-            document.getElementById("newId").textContent = id;
-            document.getElementById("continue").onclick = () => location.href = "/home.html?id=" + id;
-            show("createdView");
+            showCreated("Customer", (await res.json()).id, "/home.html");
         };
     </script>
 </body>

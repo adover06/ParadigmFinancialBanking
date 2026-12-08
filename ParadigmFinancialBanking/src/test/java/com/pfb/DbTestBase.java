@@ -81,6 +81,7 @@ public abstract class DbTestBase {
     /** Registers a row created through a DAO so it gets cleaned up too. */
     protected void trackCustomer(int id) { customerIds.add(id); }
     protected void trackAccount(int id) { accountIds.add(id); }
+    protected void trackEmployee(int id) { employeeIds.add(id); }
 
     // ---------- query helpers ----------
 
