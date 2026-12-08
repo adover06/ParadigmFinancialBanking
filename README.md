@@ -1,3 +1,83 @@
+# Paradigm Financial Banking 
+By Jan David Ella, Andrew Dover, Fellip Offlas
+
+Paradigm Financial Banking is a web banking application built with Java, Javalin and MySQL. Customers can open checking and savings accounts, add and withdraw money, transfer money to and from other accounts, and request loans, while employees log in to a separate portal where loan officers and managers approve or reject those requests. Every action runs against a shared database that uses foreign keys, views and triggers to keep balances and loan records consistent.
+
+# Tools and Requirements
+- Backend Runtime and Language: Java 25 managed via Apache Maven
+- Web Framework: Javalin (io.javalin.Javalin) handling REST API routing and static frontend serving ParadigmFinancialBanking/src/main/java/com/pfb/App.java
+- Database and Connectivity: MySQL accessed purely via raw JDBC without full ORM frameworks.
+- Frontend: Vanilla JavaScript, HTML, adn CSS.
+
+
+# Project structure
+
+```
+.
+├── README.md
+├── docker-compose.yml                  # MySQL + phpMyAdmin containers
+├── todo.md
+├── db/
+│   ├── create_schema.sql               # tables, views (LoanStatus, CustomerSummary), transfer triggers
+│   └── initialize_data.sql             # seed data (customer #1 is the bank / master account owner)
+├── other/
+│   ├── ER_Diagram.png
+│   ├── proposal.md
+│   └── final_project_rubric_45_points.pdf
+└── ParadigmFinancialBanking/           # the Java web app (Maven project)
+    ├── pom.xml
+    ├── .env.example                    # copy to .env: DB credentials + MASTER_ACCOUNT_ID
+    └── src/
+        ├── main/
+        │   ├── java/com/pfb/
+        │   │   ├── App.java            # Javalin server: every /api/... route lives here
+        │   │   ├── db/Db.java          # opens JDBC connections using .env
+        │   │   ├── dao/                # one class per table, all the SQL lives here
+        │   │   │   ├── AccountDAO.java
+        │   │   │   ├── CustomerDAO.java
+        │   │   │   ├── EmployeeDAO.java
+        │   │   │   ├── LoanApplicationDAO.java
+        │   │   │   ├── LoanDAO.java
+        │   │   │   ├── LoanPaymentDAO.java
+        │   │   │   ├── TransactionDAO.java
+        │   │   │   └── TransferDAO.java
+        │   │   └── model/              # plain Java objects matching each table
+        │   │       ├── Account.java
+        │   │       ├── Customer.java
+        │   │       ├── Employee.java
+        │   │       ├── Loan.java
+        │   │       ├── LoanApplication.java
+        │   │       ├── LoanPayment.java
+        │   │       ├── Transaction.java
+        │   │       └── Transfer.java
+        │   ├── java/com/connector/
+        │   │   └── connector.java      # legacy: standalone DB connection test, not used by the app
+        │   └── resources/public/       # front end, served at localhost:8080
+        │       ├── app.css             # shared styles for every page
+        │       ├── login.html          # customer / employee log in and sign up
+        │       ├── home.html           # customer dashboard
+        │       ├── accounts.html       # open an account
+        │       ├── transactions.html   # deposit / withdraw
+        │       ├── transfer.html       # transfer between accounts
+        │       ├── loans.html          # request loans, view loans
+        │       ├── payments.html       # pay off loans
+        │       ├── settings.html       # edit / delete customer profile
+        │       ├── employee.html       # employee portal: profile, loan review queue
+        │       ├── index.html          # legacy prototype page (/ now redirects to login.html)
+        │       └── style.css           # legacy: only used by index.html
+        └── test/java/com/pfb/          # JUnit tests, run against the real database
+            ├── DbTestBase.java         # shared setup: creates test rows and cleans them up
+            ├── AccountDAOTest.java
+            ├── CustomerDAOTest.java
+            ├── EmployeeDAOTest.java
+            ├── LoanApplicationDAOTest.java
+            ├── LoanDAOTest.java
+            ├── LoanPaymentDAOTest.java
+            ├── TransactionDAOTest.java
+            ├── TransferDAOTest.java
+            └── AppTest.java
+```
+
 # How to initialize database
 - ensure Docker is up and running
 - Run following commands
@@ -7,8 +87,6 @@ docker compose -d up mysql
 ```
 
 # How to Run
-
-need java 25 + maven
 
 1. `cd ParadigmFinancialBanking`
 2. copy `.env.example` to `.env`, keep in the same directory level and fill in the db password + `MASTER_ACCOUNT_ID=`. 
